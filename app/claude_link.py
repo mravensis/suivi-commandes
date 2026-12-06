@@ -164,3 +164,56 @@ def log_hint():
         return os.path.expanduser("~/Library/Logs/Claude")
     return ""
 
+
+
+# --------------------------------------------------------------------------
+# Extension Claude Desktop (.mcpb) : méthode recommandée
+# --------------------------------------------------------------------------
+
+def _manifest():
+    from .claude_connector import TOOLS
+    exe = "server/" + CONNECTOR_EXE
+    return {
+        "manifest_version": "0.3",
+        "name": SERVER_NAME,
+        "display_name": "Suivi Commandes",
+        "version": VERSION,
+        "description": "Remplir et consulter les commandes du logiciel Suivi Commandes en parlant à Claude.",
+        "long_description": "Dictez une commande ou envoyez une capture/facture : Claude prépare la fiche, "
+                            "vous montre les cases remplies et n'enregistre qu'après votre accord.",
+        "author": {"name": "Suivi Commandes"},
+        "icon": "icon.png",
+        "server": {
+            "type": "binary",
+            "entry_point": exe,
+            "mcp_config": {"command": "${__dirname}/" + exe, "args": ["--data", data_dir()]},
+        },
+        "tools": [{"name": t["name"], "description": t["description"]} for t in TOOLS],
+        "keywords": ["commandes", "colis", "suivi"],
+        "compatibility": {"platforms": ["win32"] if EXT else ["darwin", "linux"]},
+    }
+
+
+def build_extension():
+    """Crée <données>/connecteur/SuiviCommandes.mcpb et retourne son chemin."""
+    import zipfile
+    src = _bundled_connector()
+    if not src:
+        raise LinkError("Le connecteur n'est pas inclus dans cette version du logiciel.")
+    base = getattr(sys, "_MEIPASS", app_dir())
+    folder = os.path.join(data_dir(), "connecteur")
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, "SuiviCommandes.mcpb")
+    tmp = path + ".tmp"
+    with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+        z.writestr("manifest.json", json.dumps(_manifest(), ensure_ascii=False, indent=2))
+        info = zipfile.ZipInfo("server/" + CONNECTOR_EXE)
+        info.external_attr = 0o755 << 16
+        info.compress_type = zipfile.ZIP_DEFLATED
+        with open(src, "rb") as fh:
+            z.writestr(info, fh.read())
+        icon = os.path.join(base, "icone.png")
+        if os.path.exists(icon):
+            z.write(icon, "icon.png")
+    os.replace(tmp, path)
+    return path

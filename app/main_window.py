@@ -665,27 +665,38 @@ class MainWindow(tk.Tk):
 
     def claude_menu(self):
         m = tk.Menu(self, tearoff=0)
-        installed = claude_link.is_installed()
-        m.add_command(label=("✔ Connecté à Claude Desktop — reconnecter" if installed
-                             else "Connecter à Claude Desktop"), command=self.connect_claude)
-        m.add_command(label="Comment l'utiliser ?", command=lambda: ClaudeHelp(self, installed))
-        if installed:
-            m.add_separator()
-            m.add_command(label="Déconnecter de Claude Desktop", command=self.disconnect_claude)
+        m.add_command(label="Connecter à Claude Desktop (installer l'extension)", command=self.connect_claude)
+        m.add_command(label="Comment l'utiliser ?", command=lambda: ClaudeHelp(self))
+        m.add_separator()
+        m.add_command(label="Ouvrir le dossier de l'extension",
+                      command=lambda: open_path(os.path.join(data_dir(), "connecteur")))
+        m.add_command(label="Méthode alternative (fichier de configuration)", command=self.connect_claude_config)
+        if claude_link.is_installed():
+            m.add_command(label="Retirer la méthode alternative", command=self.disconnect_claude)
         m.tk_popup(self.winfo_pointerx(), self.winfo_pointery())
 
     def connect_claude(self):
-        if not claude_link.claude_desktop_found():
-            if not messagebox.askyesno(
-                    "Claude Desktop", "Claude Desktop ne semble pas installé sur cet ordinateur "
-                    "(ou n'a jamais été ouvert).\n\nPréparer quand même la connexion ?", parent=self):
-                return
+        try:
+            path = claude_link.build_extension()
+            claude_link.uninstall()  # évite un doublon avec l'ancienne méthode
+        except (claude_link.LinkError, OSError) as e:
+            messagebox.showerror("Claude Desktop", f"Impossible de créer l'extension :\n{e}", parent=self)
+            return
+        ClaudeHelp(self, extension=path)
+        try:
+            open_path(path)  # Claude Desktop propose alors de l'installer
+        except OSError:
+            pass
+
+    def connect_claude_config(self):
         try:
             claude_link.install()
         except (claude_link.LinkError, OSError) as e:
             messagebox.showerror("Claude Desktop", f"Connexion impossible :\n{e}", parent=self)
             return
-        ClaudeHelp(self, True, just_connected=True)
+        messagebox.showinfo("Claude Desktop", "Connecteur ajouté à la configuration de Claude Desktop.\n"
+                            "Quittez complètement Claude Desktop (icône près de l'horloge → Quitter) "
+                            "puis rouvrez-le.", parent=self)
 
     def disconnect_claude(self):
         if messagebox.askyesno("Claude Desktop", "Retirer le connecteur Suivi Commandes de Claude Desktop ?",
@@ -801,7 +812,7 @@ class AlertWindow(tk.Toplevel):
 class ClaudeHelp(tk.Toplevel):
     """Mode d'emploi du connecteur Claude Desktop."""
 
-    def __init__(self, parent, installed, just_connected=False):
+    def __init__(self, parent, extension=None):
         super().__init__(parent)
         self.title("Claude Desktop")
         self.configure(bg=theme.CARD)
@@ -809,33 +820,30 @@ class ClaudeHelp(tk.Toplevel):
         self.resizable(False, False)
         head = tk.Frame(self, bg="#7c3aed", padx=20, pady=12)
         head.pack(fill="x")
-        title = ("✅  Connecté à Claude Desktop !" if just_connected else
-                 "🤖  Remplir les commandes avec Claude" if installed else "🤖  Claude Desktop (non connecté)")
+        title = "🧩  Installer l'extension dans Claude" if extension else "🤖  Remplir les commandes avec Claude"
         tk.Label(head, text=title, bg="#7c3aed", fg="white", font=(theme.FONT, 14, "bold")).pack(anchor="w")
         body = tk.Frame(self, bg=theme.CARD, padx=22, pady=16)
         body.pack(fill="both", expand=True)
         steps = []
-        if just_connected:
-            steps.append(("1", "Fermez COMPLÈTEMENT Claude Desktop : clic droit sur son icône près de "
-                               "l'horloge (en bas à droite) → Quitter. Puis rouvrez-le."))
-            steps.append(("2", "Dans Claude, cliquez sur le bouton « + » ou l'icône des outils sous la zone "
-                               "de texte : « suivi-commandes » doit apparaître."))
-        elif not installed:
-            steps.append(("!", "Cliquez d'abord sur 🤖 Claude → « Connecter à Claude Desktop »."))
+        if extension:
+            steps += [
+                ("1", "Claude Desktop va s'ouvrir et proposer d'installer l'extension « Suivi Commandes » : "
+                      "cliquez sur « Installer » (et confirmez si Windows ou Claude le demande)."),
+                ("2", "Si rien ne s'ouvre : dans Claude Desktop, allez dans Paramètres → Extensions "
+                      "(ou Paramètres → Application de bureau → Extensions « Gérer ») et faites glisser "
+                      "le fichier SuiviCommandes.mcpb dans la fenêtre. Le bouton ci-dessous ouvre son dossier."),
+                ("3", "Vérifiez que l'extension est bien ACTIVÉE. Ensuite, dans une conversation : "
+                      "bouton « + » → Connecteurs → « Suivi Commandes » doit apparaître."),
+            ]
         steps += [
-            ("🎤", "Parlez ou écrivez à Claude (dictée : bouton micro de Claude, ou touches Windows + H). Ex. :\n"
+            ("🎤", "Parlez ou écrivez à Claude (micro de Claude, ou touches Windows + H). Ex. :\n"
                    "« Nouvelle commande Alibaba : 2 machines à coudre, 450 000 FCFA, pour Awa Diop, "
                    "par bateau, tracking MSKU7788123, à récupérer au port de Dakar. »"),
-            ("📎", "Glissez aussi vos captures, factures ou photos dans la conversation : Claude les lit. "
-                   "Pour les ranger dans la fiche, dites « joins la facture » : il la retrouve dans "
-                   "Téléchargements, Bureau ou Captures d'écran."),
-            ("👀", "Claude vous montre le tableau des cases remplies. Corrigez simplement en lui parlant "
-                   "(« non, le prix c'est 500 000 »)."),
+            ("📎", "Glissez vos captures, factures ou photos dans la conversation : Claude les lit. "
+                   "Pour les ranger dans la fiche, dites « joins la facture »."),
+            ("👀", "Claude vous montre le tableau des cases remplies. Corrigez en lui parlant."),
             ("✅", "Répondez « oui, enregistre » : la commande apparaît toute seule dans le logiciel. "
-                   "Sans votre oui, rien n'est enregistré. Claude Desktop peut aussi vous demander "
-                   "d'autoriser l'outil : cliquez « Autoriser »."),
-            ("🔎", "Vous pouvez aussi demander : « Où en est la commande d'Awa ? », « Passe la commande 12 "
-                   "en arrivé », « Quelles commandes arrivent cette semaine ? »"),
+                   "Sans votre oui, rien n'est enregistré."),
         ]
         for icon, text in steps:
             row = tk.Frame(body, bg=theme.CARD)
@@ -844,8 +852,14 @@ class ClaudeHelp(tk.Toplevel):
                 side="left", anchor="n", padx=(0, 12), ipady=2)
             tk.Label(row, text=text, bg=theme.CARD, fg=theme.TEXT, justify="left", wraplength=520,
                      font=(theme.FONT, 10), anchor="w").pack(side="left", fill="x")
-        ttk.Button(body, text="Compris", style="Accent.TButton", command=self.destroy).pack(
-            anchor="e", pady=(14, 0))
+        btns = tk.Frame(body, bg=theme.CARD)
+        btns.pack(fill="x", pady=(14, 0))
+        ttk.Button(btns, text="Compris", style="Accent.TButton", command=self.destroy).pack(side="right")
+        if extension:
+            ttk.Button(btns, text="📂  Ouvrir le dossier du fichier",
+                       command=lambda: open_path(os.path.dirname(extension))).pack(side="right", padx=6)
+            ttk.Button(btns, text="Relancer l'installation",
+                       command=lambda: open_path(extension)).pack(side="right")
         self.update_idletasks()
         x = parent.winfo_rootx() + (parent.winfo_width() - self.winfo_width()) // 2
         y = parent.winfo_rooty() + 80

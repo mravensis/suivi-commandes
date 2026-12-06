@@ -1,5 +1,10 @@
 # Historique des versions
 
+## 1.4.1
+- Connexion à Claude Desktop par une EXTENSION officielle (.mcpb) : le bouton 🤖 Claude → « Connecter »
+  crée l'extension et l'ouvre dans Claude Desktop, qui propose de l'installer.
+- L'ancienne méthode (fichier de configuration) reste disponible en « méthode alternative ».
+
 ## 1.4.0
 - Nouveau : connecteur Claude Desktop (bouton 🤖 Claude → « Connecter à Claude Desktop »).
   Dictez ou envoyez vos captures/factures à Claude : il prépare la fiche, vous montre les cases
