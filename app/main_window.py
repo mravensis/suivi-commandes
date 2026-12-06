@@ -9,7 +9,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from tkinter import filedialog, messagebox, ttk
 
-from . import APP_NAME, VERSION, updater
+from . import APP_NAME, VERSION, theme, updater
 from .database import (FINAL_STATUSES, STATUSES, Database, copy_tree,
                        check_backup_source, data_dir, days_left, fmt_date, import_data,
                        is_portable, migrate_to_portable, portable_dir, user_dir)
@@ -56,7 +56,9 @@ class MainWindow(tk.Tk):
         migrated = migrate_to_portable()
         self.db = Database()
         self.title(f"{APP_NAME} — v{VERSION}")
-        self.geometry("1350x720")
+        self.geometry("1366x740")
+        if self.winfo_screenwidth() >= 1500:
+            self.state("zoomed") if sys.platform.startswith("win") else None
         self.minsize(1000, 550)
         self._set_icon()
         self._style()
@@ -66,7 +68,8 @@ class MainWindow(tk.Tk):
         self._table()
         self._statusbar()
         self.refresh()
-        self.protocol("WM_DELETE_WINDOW", self._quit)
+        self.protocol("WM_DELETE_WINDOW", self.request_quit)
+        self.bind("<Control-q>", lambda e: self.request_quit())
         if migrated:
             self.after(300, lambda: messagebox.showinfo(
                 "Mode portable", "Vos données ont été copiées dans le dossier « data » "
@@ -85,94 +88,125 @@ class MainWindow(tk.Tk):
             pass
 
     def _style(self):
-        style = ttk.Style(self)
-        if "vista" in style.theme_names():
-            style.theme_use("vista")
-        elif "clam" in style.theme_names():
-            style.theme_use("clam")
-        default = ("Segoe UI", 10) if sys.platform.startswith("win") else ("Helvetica", 10)
-        self.option_add("*Font", default)
-        style.configure(".", font=default)
-        style.configure("Treeview", rowheight=26)
-        style.configure("Treeview.Heading", font=(default[0], 10, "bold"))
-        style.configure("Accent.TButton", font=(default[0], 10, "bold"))
-        style.configure("Title.TLabel", font=(default[0], 16, "bold"), foreground="#1e3a8a")
-        style.configure("Stat.TLabel", font=(default[0], 10), foreground="#334155")
+        theme.apply(self)
 
     def _toolbar(self):
-        bar = ttk.Frame(self, padding=(10, 10, 10, 4))
-        bar.pack(fill="x")
-        ttk.Label(bar, text="📦 Suivi de mes commandes", style="Title.TLabel").pack(side="left")
-        ttk.Button(bar, text="⚙ Paramètres", command=self.open_settings).pack(side="right")
-        ttk.Button(bar, text="🔄 Mises à jour", command=self.update_menu).pack(side="right", padx=(4, 0))
-        ttk.Button(bar, text="💾 Sauvegarde", command=self.backup_menu).pack(side="right", padx=4)
-        ttk.Button(bar, text="📊 Exporter (Excel)", command=self.export_csv).pack(side="right")
+        # --- En-tête bleu ---
+        head = tk.Frame(self, bg=theme.HEADER_BG, padx=18, pady=12)
+        head.pack(fill="x")
+        left = tk.Frame(head, bg=theme.HEADER_BG)
+        left.pack(side="left")
+        tk.Label(left, text="📦  Suivi de mes commandes", bg=theme.HEADER_BG, fg="white",
+                 font=(theme.FONT, 17, "bold")).pack(anchor="w")
+        tk.Label(left, text=f"Achats, transport et rappels — version {VERSION}",
+                 bg=theme.HEADER_BG, fg=theme.HEADER_SUB, font=(theme.FONT, 9)).pack(anchor="w")
+        right = tk.Frame(head, bg=theme.HEADER_BG)
+        right.pack(side="right")
+        for text, cmd in (("📊  Exporter (Excel)", self.export_csv), ("💾  Sauvegarde", self.backup_menu),
+                          ("🔄  Mises à jour", self.update_menu), ("⚙  Paramètres", self.open_settings)):
+            theme.flat_button(right, text, cmd, bg="#2b4aa8", hover="#3b5fc9").pack(
+                side="left", padx=3, ipady=3)
 
-        bar2 = ttk.Frame(self, padding=(10, 4))
-        bar2.pack(fill="x")
-        ttk.Button(bar2, text="➕ Nouvelle commande", style="Accent.TButton",
+        # --- Indicateurs ---
+        tiles = tk.Frame(self, bg=theme.BG, padx=14, pady=12)
+        tiles.pack(fill="x")
+        self.tile_filter = None
+        self.tiles = {}
+        for i, (key, title) in enumerate((("active", "Commandes en cours"),
+                                          ("week", "Arrivent sous 7 jours"),
+                                          ("late", "En retard"),
+                                          ("arrived", "Arrivées à récupérer"),
+                                          ("money", "Montant en cours (achat + transport)"))):
+            cmd = None if key == "money" else (lambda k=key: self._toggle_tile(k))
+            t = theme.Tile(tiles, key, title, cmd)
+            t.grid(row=0, column=i, sticky="nsew", padx=4)
+            tiles.columnconfigure(i, weight=2 if key == "money" else 1, uniform="t" if key != "money" else "")
+            self.tiles[key] = t
+
+        # --- Barre d'actions ---
+        bar = ttk.Frame(self, padding=(18, 2, 18, 6))
+        bar.pack(fill="x")
+        ttk.Button(bar, text="➕  Nouvelle commande", style="Accent.TButton",
                    command=self.new_order).pack(side="left")
-        ttk.Button(bar2, text="✏ Modifier", command=self.edit_order).pack(side="left", padx=4)
-        ttk.Button(bar2, text="📥 Arrivé", command=lambda: self.set_status("Arrivé")).pack(side="left")
-        ttk.Button(bar2, text="✅ Récupéré", command=lambda: self.set_status("Récupéré")).pack(
-            side="left", padx=4)
-        ttk.Button(bar2, text="🤝 Livré au client",
-                   command=lambda: self.set_status("Livré au client")).pack(side="left")
-        ttk.Button(bar2, text="🔎 Suivre le colis", command=self.track).pack(side="left", padx=4)
-        ttk.Button(bar2, text="🗑 Supprimer", command=self.delete_order).pack(side="left")
+        ttk.Separator(bar, orient="vertical").pack(side="left", fill="y", padx=10, pady=4)
+        for text, cmd in (("✏  Modifier", self.edit_order),
+                          ("📥  Arrivé", lambda: self.set_status("Arrivé")),
+                          ("✅  Récupéré", lambda: self.set_status("Récupéré")),
+                          ("🤝  Livré au client", lambda: self.set_status("Livré au client")),
+                          ("🔎  Suivre le colis", self.track)):
+            ttk.Button(bar, text=text, command=cmd).pack(side="left", padx=3)
+        ttk.Button(bar, text="🗑  Supprimer", command=self.delete_order).pack(side="right")
+
+    def _toggle_tile(self, key):
+        self.tile_filter = None if self.tile_filter == key else key
+        if self.tile_filter:
+            self.status_filter.set("En cours")
+        self.refresh()
 
     def _filters(self):
-        f = ttk.Frame(self, padding=(10, 4))
+        c = theme.card(self, fill="x", padx=18, pady=(4, 6))
+        f = tk.Frame(c, bg=theme.CARD, padx=12, pady=8)
         f.pack(fill="x")
-        ttk.Label(f, text="Rechercher :").pack(side="left")
+
+        def lab(text):
+            tk.Label(f, text=text, bg=theme.CARD, fg=theme.MUTED, font=(theme.FONT, 9, "bold")).pack(
+                side="left", padx=(0, 6))
+
+        lab("🔍")
         self.search = tk.StringVar()
-        e = ttk.Entry(f, textvariable=self.search, width=28)
-        e.pack(side="left", padx=(4, 12))
+        ttk.Entry(f, textvariable=self.search, width=24).pack(side="left", padx=(0, 14))
         self.search.trace_add("write", lambda *a: self.refresh())
 
-        ttk.Label(f, text="Statut :").pack(side="left")
+        lab("Statut")
         self.status_filter = tk.StringVar(value="En cours")
-        cb = ttk.Combobox(f, textvariable=self.status_filter, state="readonly", width=18,
+        cb = ttk.Combobox(f, textvariable=self.status_filter, state="readonly", width=15,
                           values=["En cours", "Toutes"] + list(STATUSES))
-        cb.pack(side="left", padx=(4, 12))
+        cb.pack(side="left", padx=(0, 14))
         cb.bind("<<ComboboxSelected>>", lambda e: self.refresh())
 
-        ttk.Label(f, text="Client :").pack(side="left")
+        lab("Client")
         self.client_filter = tk.StringVar(value="Tous")
-        self.client_cb = ttk.Combobox(f, textvariable=self.client_filter, state="readonly", width=18)
-        self.client_cb.pack(side="left", padx=(4, 12))
+        self.client_cb = ttk.Combobox(f, textvariable=self.client_filter, state="readonly", width=15)
+        self.client_cb.pack(side="left", padx=(0, 14))
         self.client_cb.bind("<<ComboboxSelected>>", lambda e: self.refresh())
 
-        ttk.Label(f, text="Transport :").pack(side="left")
+        lab("Transport")
         self.mode_filter = tk.StringVar(value="Tous")
-        self.mode_cb = ttk.Combobox(f, textvariable=self.mode_filter, state="readonly", width=16)
-        self.mode_cb.pack(side="left", padx=4)
+        self.mode_cb = ttk.Combobox(f, textvariable=self.mode_filter, state="readonly", width=14)
+        self.mode_cb.pack(side="left")
         self.mode_cb.bind("<<ComboboxSelected>>", lambda e: self.refresh())
 
-        legend = ttk.Frame(f)
+        legend = tk.Frame(f, bg=theme.CARD)
         legend.pack(side="right")
         for key, label in (("late", "En retard"), ("today", "Aujourd'hui"),
                            ("soon", "Bientôt"), ("arrived", "À récupérer")):
-            tk.Label(legend, text=f" {label} ", bg=COLORS[key], font=("Segoe UI", 9)).pack(
-                side="left", padx=2)
+            bg, fg = theme.ROW_COLORS[key]
+            tk.Label(legend, text=f"● {label}", bg=bg, fg=fg, padx=6, pady=2,
+                     font=(theme.FONT, 9, "bold")).pack(side="left", padx=2)
 
     def _alert_banner(self):
-        self.banner = tk.Label(self, text="", bg="#fee2e2", fg="#991b1b", anchor="w",
-                               padx=12, pady=6, cursor="hand2", font=("Segoe UI", 10, "bold"))
-        self.banner.bind("<Button-1>", lambda e: self.check_alerts(force=True))
+        self.banner = tk.Frame(self, bg="#fef2f2", highlightthickness=1, highlightbackground="#fecaca",
+                               cursor="hand2")
+        tk.Frame(self.banner, bg="#dc2626", width=5).pack(side="left", fill="y")
+        self.banner_label = tk.Label(self.banner, text="", bg="#fef2f2", fg="#991b1b", anchor="w",
+                                     padx=12, pady=8, font=(theme.FONT, 10, "bold"))
+        self.banner_label.pack(side="left", fill="x", expand=True)
+        for w in (self.banner, self.banner_label):
+            w.bind("<Button-1>", lambda e: self.check_alerts(force=True))
 
     def _table(self):
-        frame = ttk.Frame(self, padding=(10, 4))
-        frame.pack(fill="both", expand=True)
-        self.table_frame = frame
+        outer = theme.card(self, fill="both", expand=True, padx=18, pady=(2, 4))
+        frame = tk.Frame(outer, bg=theme.CARD)
+        frame.pack(fill="both", expand=True, padx=1, pady=1)
+        self.table_frame = outer
         cols = [c[0] for c in COLUMNS]
         self.tree = ttk.Treeview(frame, columns=cols, show="headings", selectmode="extended")
         for key, title, width in COLUMNS:
             self.tree.heading(key, text=title, command=lambda k=key: self.sort_by(k))
             anchor = "e" if key in ("price",) else ("center" if key in ("id", "days") else "w")
             self.tree.column(key, width=width, anchor=anchor, stretch=key in ("product", "pickup_location"))
-        for tag, color in COLORS.items():
-            self.tree.tag_configure(tag, background=color)
+        for tag, (bg, fg) in theme.ROW_COLORS.items():
+            self.tree.tag_configure(tag, background=bg, foreground=fg)
         ys = ttk.Scrollbar(frame, orient="vertical", command=self.tree.yview)
         xs = ttk.Scrollbar(frame, orient="horizontal", command=self.tree.xview)
         self.tree.configure(yscrollcommand=ys.set, xscrollcommand=xs.set)
@@ -181,6 +215,8 @@ class MainWindow(tk.Tk):
         xs.grid(row=1, column=0, sticky="ew")
         frame.rowconfigure(0, weight=1)
         frame.columnconfigure(0, weight=1)
+        self.empty_label = tk.Label(frame, bg=theme.CARD, fg=theme.MUTED, font=(theme.FONT, 11),
+                                    text="Aucune commande ici.\nCliquez sur « ➕ Nouvelle commande » pour commencer.")
         self.tree.bind("<Double-1>", lambda e: self.edit_order())
         self.tree.bind("<Return>", lambda e: self.edit_order())
         self.tree.bind("<Delete>", lambda e: self.delete_order())
@@ -201,7 +237,7 @@ class MainWindow(tk.Tk):
         self.sort_key, self.sort_rev = "days", False
 
     def _statusbar(self):
-        self.stats = ttk.Label(self, style="Stat.TLabel", padding=(12, 6), anchor="w")
+        self.stats = ttk.Label(self, style="Footer.TLabel", padding=(20, 4, 20, 8), anchor="w")
         self.stats.pack(fill="x", side="bottom")
 
     def _popup_menu(self, event):
@@ -266,10 +302,12 @@ class MainWindow(tk.Tk):
         self.mode_cb["values"] = ["Tous"] + modes
 
         rows = [(o, days_left(o)) for o in orders if self._matches(o)]
+        if self.tile_filter:
+            rows = [(o, n) for o, n in rows if self._tile_match(o, n)]
         rows.sort(key=self._sort_value, reverse=self.sort_rev)
         selected = self.tree.selection()
         self.tree.delete(*self.tree.get_children())
-        for o, n in rows:
+        for i, (o, n) in enumerate(rows):
             values = []
             for key, _, _ in COLUMNS:
                 if key == "days":
@@ -282,12 +320,30 @@ class MainWindow(tk.Tk):
                     values.append(o["id"])
                 else:
                     values.append(o[key] or "")
-            self.tree.insert("", "end", iid=str(o["id"]), values=values, tags=(self._row_tag(o, n),))
+            self.tree.insert("", "end", iid=str(o["id"]), values=values, tags=(self._row_tag(o, n) or ("odd" if i % 2 else "even"),))
+        if rows:
+            self.empty_label.place_forget()
+        else:
+            self.empty_label.place(relx=0.5, rely=0.4, anchor="center")
         keep = [s for s in selected if self.tree.exists(s)]
         if keep:
             self.tree.selection_set(keep)
         self._update_stats(orders)
         self._update_banner()
+
+    def _tile_match(self, o, n):
+        k = self.tile_filter
+        if o["status"] in FINAL_STATUSES:
+            return False
+        if k == "arrived":
+            return o["status"] == "Arrivé"
+        if o["status"] == "Arrivé":
+            return False
+        if k == "late":
+            return n is not None and n < 0
+        if k == "week":
+            return n is not None and 0 <= n <= 7
+        return True
 
     def _sort_value(self, item):
         o, n = item
@@ -319,23 +375,31 @@ class MainWindow(tk.Tk):
                 to_pick += 1
             elif n is not None and n < 0:
                 late += 1
-            elif n is not None and n <= 7:
+            elif n is not None and 0 <= n <= 7:
                 week += 1
             if o["price"]:
                 totals[o["currency"] or ""] += o["price"] + (o["shipping_cost"] or 0)
-        money = " + ".join(fmt_money(v, c) for c, v in totals.items()) or "0"
-        self.stats.config(
-            text=f"Commandes en cours : {len(active)}    •    Arrivent sous 7 jours : {week}    •    "
-                 f"En retard : {late}    •    Arrivées à récupérer : {to_pick}    •    "
-                 f"Montant en cours (achat + transport) : {money}    •    Total commandes : {len(orders)}")
+        money = "\n".join(fmt_money(v, c) for c, v in totals.items()) or "0"
+        for key, val in (("active", len(active)), ("week", week), ("late", late),
+                         ("arrived", to_pick), ("money", money)):
+            self.tiles[key].set(val, active=self.tile_filter == key)
+        mlines = len(totals) or 1
+        self.tiles["money"].value.config(font=(theme.FONT, 18 if mlines == 1 else 12 if mlines == 2 else 10,
+                                               "bold"))
+        mode = "portable" if is_portable() else "normal"
+        shown = len(self.tree.get_children())
+        self.stats.config(text=f"{shown} commande(s) affichée(s) sur {len(orders)}   •   "
+                               f"Données : {data_dir()} (mode {mode})   •   "
+                               "Astuce : cliquez sur une tuile pour filtrer, clic droit sur une ligne "
+                               "pour plus d'options")
 
     def _update_banner(self):
         alerts = self.db.compute_alerts()
         if alerts:
-            self.banner.config(text=f"🔔 {len(alerts)} rappel(s) aujourd'hui : "
+            self.banner_label.config(text=f"🔔 {len(alerts)} rappel(s) aujourd'hui : "
                                + " | ".join(a[2] for a in alerts[:2])
                                + (" …" if len(alerts) > 2 else "") + "   (cliquer pour voir)")
-            self.banner.pack(fill="x", padx=10, pady=(4, 0), before=self.table_frame)
+            self.banner.pack(fill="x", padx=18, pady=(0, 6), before=self.table_frame)
         else:
             self.banner.pack_forget()
 
@@ -372,7 +436,15 @@ class MainWindow(tk.Tk):
     def edit_order(self):
         oid = self._one_selected()
         if oid:
-            OrderDialog(self, self.db, oid, on_saved=self.refresh)
+            self.open_order(oid)
+
+    def open_order(self, oid):
+        for d in self.open_dialogs():  # déjà ouverte : on la remet devant
+            if d.order_id == oid:
+                d.lift()
+                d.focus_force()
+                return
+        OrderDialog(self, self.db, oid, on_saved=self.refresh)
 
     def duplicate(self):
         oid = self._one_selected()
@@ -594,9 +666,35 @@ class MainWindow(tk.Tk):
     def open_settings(self):
         SettingsDialog(self, self.db, on_saved=self.refresh)
 
+    def open_dialogs(self):
+        return [w for w in self.winfo_children() if isinstance(w, OrderDialog) and w.winfo_exists()]
+
+    def request_quit(self):
+        """Clic sur la croix : demander s'il faut enregistrer (comme Word)."""
+        dialogs = self.open_dialogs()
+        unsaved = [d for d in dialogs if d.is_dirty()]
+        choice = ExitDialog(self, [d.display_name() for d in unsaved]).result
+        if choice == "cancel":
+            return
+        if choice == "save":
+            for d in unsaved:
+                if not d.save(quiet=True):
+                    d.lift()
+                    d.focus_force()
+                    return  # erreur de saisie : on laisse corriger
+            try:
+                updater.auto_backup("fermeture", keep=10)
+            except OSError as e:
+                if not messagebox.askyesno("Sauvegarde", f"La copie de sauvegarde a échoué :\n{e}\n\n"
+                                           "Quitter quand même ?", parent=self):
+                    return
+        self._quit()
+
     def _quit(self):
-        self.db.close()
-        self.destroy()
+        try:
+            self.db.close()
+        finally:
+            self.destroy()
 
 
 class AlertWindow(tk.Toplevel):
@@ -606,24 +704,28 @@ class AlertWindow(tk.Toplevel):
         super().__init__(parent)
         self.parent = parent
         self.alerts = alerts
-        self.title("🔔 Rappels de commandes")
+        self.title("Rappels de commandes")
+        self.configure(bg=theme.CARD)
         self.transient(parent)
         self.attributes("-topmost", True)
         self.bell()
-        frame = ttk.Frame(self, padding=16)
+        head = tk.Frame(self, bg=theme.HEADER_BG, padx=18, pady=12)
+        head.pack(fill="x")
+        tk.Label(head, text=f"🔔  Vous avez {len(alerts)} rappel(s) aujourd'hui", bg=theme.HEADER_BG,
+                 fg="white", font=(theme.FONT, 13, "bold")).pack(anchor="w")
+        frame = tk.Frame(self, bg=theme.CARD, padx=18, pady=14)
         frame.pack(fill="both", expand=True)
-        ttk.Label(frame, text=f"Vous avez {len(alerts)} rappel(s) :",
-                  font=("Segoe UI", 12, "bold")).pack(anchor="w", pady=(0, 10))
-        colors = {"late": "#fecaca", "today": "#fed7aa", "soon": "#fef08a"}
         for key, o, msg, level in alerts:
-            row = tk.Frame(frame, bg=colors[level], padx=10, pady=6)
-            row.pack(fill="x", pady=2)
-            tk.Label(row, text=f"{self.ICONS[level]}  {msg}", bg=colors[level], anchor="w",
-                     justify="left", wraplength=560).pack(side="left", fill="x", expand=True)
-            tk.Button(row, text="Ouvrir", relief="groove",
-                      command=lambda i=o["id"]: OrderDialog(parent, parent.db, i,
-                                                            on_saved=parent.refresh)).pack(side="right")
-        btns = ttk.Frame(frame)
+            bg, accent = theme.ALERT_COLORS[level]
+            row = tk.Frame(frame, bg=bg, highlightthickness=1, highlightbackground=theme.BORDER)
+            row.pack(fill="x", pady=4)
+            tk.Frame(row, bg=accent, width=5).pack(side="left", fill="y")
+            tk.Label(row, text=f"{self.ICONS[level]}  {msg}", bg=bg, fg=theme.TEXT, anchor="w",
+                     justify="left", wraplength=540, padx=10, pady=8,
+                     font=(theme.FONT, 10)).pack(side="left", fill="x", expand=True)
+            theme.flat_button(row, "Ouvrir", lambda i=o["id"]: parent.open_order(i),
+                              bg=accent, hover=theme.PRIMARY_DARK).pack(side="right", padx=10)
+        btns = tk.Frame(frame, bg=theme.CARD)
         btns.pack(fill="x", pady=(14, 0))
         ttk.Button(btns, text="OK, vu pour aujourd'hui", style="Accent.TButton",
                    command=self.ack).pack(side="right")
@@ -635,6 +737,60 @@ class AlertWindow(tk.Toplevel):
 
     def ack(self):
         self.parent.db.acknowledge([a[0] for a in self.alerts])
+        self.destroy()
+
+
+class ExitDialog(tk.Toplevel):
+    """Fenêtre « Voulez-vous enregistrer avant de quitter ? » (comme Word)."""
+
+    def __init__(self, parent, unsaved):
+        super().__init__(parent)
+        self.result = "cancel"
+        self.title("Quitter Suivi Commandes")
+        self.configure(bg=theme.CARD)
+        self.resizable(False, False)
+        self.transient(parent)
+        body = tk.Frame(self, bg=theme.CARD, padx=24, pady=20)
+        body.pack(fill="both", expand=True)
+        top = tk.Frame(body, bg=theme.CARD)
+        top.pack(fill="x")
+        tk.Label(top, text="💾", bg=theme.CARD, font=(theme.FONT, 28)).pack(side="left", padx=(0, 14))
+        txt = tk.Frame(top, bg=theme.CARD)
+        txt.pack(side="left", fill="x")
+        tk.Label(txt, text="Voulez-vous enregistrer avant de quitter ?", bg=theme.CARD,
+                 fg=theme.PRIMARY_DARK, font=(theme.FONT, 13, "bold"), anchor="w").pack(anchor="w")
+        if unsaved:
+            names = "\n".join(f"   •  {n}" for n in unsaved)
+            detail = ("Ces fiches contiennent des modifications NON enregistrées :\n" + names +
+                      "\n\n« Enregistrer » les enregistre et crée une copie de sauvegarde.")
+            color = "#b45309"
+        else:
+            detail = ("Toutes vos commandes sont déjà enregistrées.\n"
+                      "« Enregistrer » crée en plus une copie de sauvegarde de sécurité.")
+            color = theme.MUTED
+        tk.Label(txt, text=detail, bg=theme.CARD, fg=color, justify="left", anchor="w",
+                 font=(theme.FONT, 10)).pack(anchor="w", pady=(6, 0))
+        btns = tk.Frame(body, bg=theme.CARD)
+        btns.pack(fill="x", pady=(20, 0))
+        ttk.Button(btns, text="Annuler", command=lambda: self._close("cancel")).pack(side="right")
+        ttk.Button(btns, text="Ne pas enregistrer", command=lambda: self._close("discard")).pack(
+            side="right", padx=6)
+        save = ttk.Button(btns, text="💾  Enregistrer", style="Accent.TButton",
+                          command=lambda: self._close("save"))
+        save.pack(side="right")
+        save.focus_set()
+        self.bind("<Return>", lambda e: self._close("save"))
+        self.bind("<Escape>", lambda e: self._close("cancel"))
+        self.protocol("WM_DELETE_WINDOW", lambda: self._close("cancel"))
+        self.update_idletasks()
+        x = parent.winfo_rootx() + (parent.winfo_width() - self.winfo_width()) // 2
+        y = parent.winfo_rooty() + (parent.winfo_height() - self.winfo_height()) // 3
+        self.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+        self.grab_set()
+        self.wait_window()
+
+    def _close(self, result):
+        self.result = result
         self.destroy()
 
 

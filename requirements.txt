@@ -1,1 +1,2 @@
 pyinstaller>=6.0
+sv-ttk>=2.6

@@ -6,6 +6,7 @@ from datetime import date, timedelta
 from tkinter import filedialog, messagebox, ttk
 
 from .database import STATUSES
+from . import theme
 from .widgets import DateEntry, open_path, open_url
 
 ATTACHMENT_KINDS = ("Facture", "Photo du vendeur", "Capture d'écran", "Bon d'expédition", "Autre")
@@ -19,30 +20,94 @@ class OrderDialog(tk.Toplevel):
         self.on_saved = on_saved
         self.pending_files = []  # documents ajoutés avant le 1er enregistrement
         self.title(f"Commande #{order_id}" if order_id else "Nouvelle commande")
-        self.geometry("760x600")
-        self.minsize(680, 520)
+        self.geometry("820x640")
+        self.minsize(700, 560)
         self.transient(parent)
+        self.configure(bg=theme.BG)
+
+        head = tk.Frame(self, bg=theme.HEADER_BG, padx=18, pady=10)
+        head.pack(fill="x")
+        self.head_title = tk.Label(head, bg=theme.HEADER_BG, fg="white", font=(theme.FONT, 14, "bold"),
+                                   text=f"📦  Commande n° {order_id}" if order_id else "➕  Nouvelle commande")
+        self.head_title.pack(side="left")
+        self.dirty_label = tk.Label(head, text="", bg=theme.HEADER_BG, fg="#fde68a",
+                                    font=(theme.FONT, 9, "bold"))
+        self.dirty_label.pack(side="right")
 
         self.vars = {}
         self.dates = {}
 
+        bar = ttk.Frame(self, padding=(14, 10))
+        bar.pack(fill="x", side="bottom")
+        ttk.Button(bar, text="Fermer", command=self.ask_close).pack(side="right")
+        ttk.Button(bar, text="💾  Enregistrer", style="Accent.TButton",
+                   command=self.save).pack(side="right", padx=6)
+        ttk.Label(bar, text="Ctrl+S pour enregistrer", style="Muted.TLabel").pack(side="left")
+
         nb = ttk.Notebook(self)
-        nb.pack(fill="both", expand=True, padx=10, pady=(10, 0))
+        nb.pack(fill="both", expand=True, padx=14, pady=(12, 0))
         self._tab_order(nb)
         self._tab_seller(nb)
         self._tab_shipping(nb)
         self._tab_docs(nb)
         self._tab_notes(nb)
 
-        bar = ttk.Frame(self, padding=10)
-        bar.pack(fill="x")
-        ttk.Button(bar, text="Annuler", command=self.destroy).pack(side="right")
-        ttk.Button(bar, text="💾 Enregistrer", style="Accent.TButton",
-                   command=self.save).pack(side="right", padx=6)
-
         self._load()
+        self._initial = self._snapshot()
         self.bind("<Control-s>", lambda e: self.save())
-        self.grab_set()
+        self.bind("<Escape>", lambda e: self.ask_close())
+        self.protocol("WM_DELETE_WINDOW", self.ask_close)
+        self._watch_dirty()
+
+    # ------------------------------------------------------------------ modifications non enregistrées
+    def _snapshot(self):
+        return (tuple(v.get() for v in self.vars.values()),
+                tuple(d.var.get() for d in self.dates.values()),
+                self.alert_on_day.get(), self.notes.get("1.0", "end").strip(), len(self.pending_files))
+
+    def is_dirty(self):
+        try:
+            return self._snapshot() != self._initial
+        except tk.TclError:
+            return False
+
+    def display_name(self):
+        name = self.vars["product"].get().strip() or "(sans nom)"
+        return f"Commande n° {self.order_id} : {name}" if self.order_id else f"Nouvelle commande : {name}"
+
+    def _watch_dirty(self):
+        if not self.winfo_exists():
+            return
+        dirty = self.is_dirty()
+        self.dirty_label.config(text="● Modifications non enregistrées" if dirty else "")
+        base = f"Commande #{self.order_id}" if self.order_id else "Nouvelle commande"
+        self.title(("* " if dirty else "") + base)
+        self._watch_id = self.after(400, self._watch_dirty)
+
+    def destroy(self):
+        if getattr(self, "_watch_id", None):
+            try:
+                self.after_cancel(self._watch_id)
+            except tk.TclError:
+                pass
+        super().destroy()
+
+    def ask_close(self):
+        """Fermer la fiche : si elle a été modifiée, demander comme dans Word."""
+        if not self.is_dirty():
+            self.destroy()
+            return
+        answer = messagebox.askyesnocancel(
+            "Enregistrer les modifications ?",
+            f"Voulez-vous enregistrer les modifications de :\n« {self.display_name()} » ?\n\n"
+            "Oui = enregistrer   •   Non = abandonner les modifications   •   Annuler = revenir à la fiche",
+            icon="warning", parent=self)
+        if answer is None:
+            return
+        if answer:
+            self.save()
+        else:
+            self.destroy()
 
     # ------------------------------------------------------------------ outils
     def _form(self, nb, title):
@@ -318,17 +383,18 @@ class OrderDialog(tk.Toplevel):
             return None
         return float(text)
 
-    def save(self):
+    def save(self, quiet=False):
+        """Enregistre la fiche. Retourne True si c'est fait."""
         data = {k: v.get().strip() for k, v in self.vars.items()}
         if not data["product"]:
             messagebox.showwarning("Champ manquant", "Indiquez au moins le produit.", parent=self)
-            return
+            return False
         for key, d in self.dates.items():
             if not d.is_valid():
                 messagebox.showwarning("Date invalide",
                                        f"Date incorrecte : « {d.var.get()} » (format JJ/MM/AAAA).",
                                        parent=self)
-                return
+                return False
             data[key] = d.get_iso()
         try:
             data["price"] = self._number(data["price"])
@@ -339,7 +405,7 @@ class OrderDialog(tk.Toplevel):
             messagebox.showwarning("Nombre invalide",
                                    "Vérifiez le prix, les frais, la quantité et le nombre de jours.",
                                    parent=self)
-            return
+            return False
         data["alert_on_day"] = 1 if self.alert_on_day.get() else 0
         data["notes"] = self.notes.get("1.0", "end").strip()
         if data["status"] in ("Récupéré", "Livré au client") and not data["received_date"]:
@@ -355,4 +421,5 @@ class OrderDialog(tk.Toplevel):
         if self.on_saved:
             self.on_saved()
         self.destroy()
+        return True
 

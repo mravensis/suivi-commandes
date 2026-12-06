@@ -1,5 +1,14 @@
 # Historique des versions
 
+## 1.3.0
+- Nouveau look moderne : en-tête bleu, tuiles de chiffres colorées (cliquables pour filtrer),
+  cartes avec bordures, boutons modernes (style Windows 11), lignes alternées.
+- Avant de quitter, le logiciel demande comme Word : « Enregistrer / Ne pas enregistrer / Annuler ».
+  « Enregistrer » enregistre les fiches ouvertes et crée une copie de sauvegarde (10 dernières gardées).
+- Fermer une fiche modifiée demande aussi s'il faut enregistrer. « ● Modifications non enregistrées »
+  s'affiche dans la fiche tant que ce n'est pas enregistré.
+- Plusieurs fiches peuvent être ouvertes en même temps. Raccourcis : Ctrl+S, Échap, Ctrl+N, Ctrl+Q.
+
 ## 1.2.0
 - Restaurer une sauvegarde accepte maintenant les fichiers .zip ET .db.
 - Nouveau : « Importer un dossier de données » (ex. C:\Users\...\AppData\Roaming\SuiviCommandes).

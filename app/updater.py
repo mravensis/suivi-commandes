@@ -50,11 +50,12 @@ def can_self_update():
 # Sauvegarde automatique avant mise à jour
 # --------------------------------------------------------------------------
 
-def auto_backup():
+def auto_backup(prefix="avant_maj", keep=5):
+    """Sauvegarde .zip dans data/sauvegardes_auto ; garde les `keep` dernières de ce type."""
     root = data_dir()
     folder = os.path.join(root, "sauvegardes_auto")
     os.makedirs(folder, exist_ok=True)
-    path = os.path.join(folder, f"avant_maj_v{VERSION}_{datetime.now():%Y-%m-%d_%Hh%M}.zip")
+    path = os.path.join(folder, f"{prefix}_v{VERSION}_{datetime.now():%Y-%m-%d_%Hh%M%S}.zip")
     with zipfile.ZipFile(path, "w", zipfile.ZIP_DEFLATED) as z:
         for d, _, files in os.walk(root):
             if os.path.abspath(d).startswith(os.path.abspath(folder)):
@@ -62,9 +63,8 @@ def auto_backup():
             for name in files:
                 full = os.path.join(d, name)
                 z.write(full, os.path.relpath(full, root))
-    # on garde les 5 dernières
-    old = sorted(f for f in os.listdir(folder) if f.endswith(".zip"))
-    for f in old[:-5]:
+    old = sorted(f for f in os.listdir(folder) if f.startswith(prefix + "_") and f.endswith(".zip"))
+    for f in old[:-keep]:
         try:
             os.remove(os.path.join(folder, f))
         except OSError:
