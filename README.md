@@ -37,8 +37,11 @@ Pour l'essayer sans créer l'exe : `python SuiviCommandes.py`.
 ## Où sont mes données ?
 
 - Windows : `%APPDATA%\SuiviCommandes` (base `commandes.db` + dossier `documents`)
-- **Mode portable** : créez un dossier `data` à côté de `SuiviCommandes.exe`, les données y seront
-  enregistrées (pratique pour tout garder sur une clé USB).
+- **Mode portable** : menu 💾 Sauvegarde → « Passer en mode portable » (ou créez un dossier `data`
+  à côté de `SuiviCommandes.exe`). Les données existantes y sont copiées automatiquement ; il suffit
+  ensuite de copier le dossier complet (programme + data) sur une clé USB ou un autre PC.
+- **Restaurer** : accepte une sauvegarde `.zip` (tout), un fichier `.db` (commandes seules, sans les
+  documents) ou un dossier de données complet.
 
 Le bouton **💾 Sauvegarde** crée un .zip de tout. Faites-en une régulièrement (clé USB, Google Drive…).
 

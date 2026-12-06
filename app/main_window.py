@@ -10,8 +10,9 @@ from datetime import date, datetime
 from tkinter import filedialog, messagebox, ttk
 
 from . import APP_NAME, VERSION, updater
-from .database import (FINAL_STATUSES, STATUSES, Database, data_dir, days_left,
-                       fmt_date)
+from .database import (FINAL_STATUSES, STATUSES, Database, copy_tree,
+                       check_backup_source, data_dir, days_left, fmt_date, import_data,
+                       is_portable, migrate_to_portable, portable_dir, user_dir)
 from .order_dialog import OrderDialog
 from .widgets import open_path, open_url
 
@@ -52,6 +53,7 @@ def fmt_money(value, currency):
 class MainWindow(tk.Tk):
     def __init__(self):
         super().__init__()
+        migrated = migrate_to_portable()
         self.db = Database()
         self.title(f"{APP_NAME} — v{VERSION}")
         self.geometry("1350x720")
@@ -65,6 +67,10 @@ class MainWindow(tk.Tk):
         self._statusbar()
         self.refresh()
         self.protocol("WM_DELETE_WINDOW", self._quit)
+        if migrated:
+            self.after(300, lambda: messagebox.showinfo(
+                "Mode portable", "Vos données ont été copiées dans le dossier « data » "
+                f"à côté du programme :\n{data_dir()}", parent=self))
         self.after(600, self.check_alerts)
         self.after(4000, lambda: updater.startup_check(self))
         self._cleanup_old_exe()
@@ -459,7 +465,11 @@ class MainWindow(tk.Tk):
     def backup_menu(self):
         m = tk.Menu(self, tearoff=0)
         m.add_command(label="Créer une sauvegarde (.zip)…", command=self.backup)
-        m.add_command(label="Restaurer une sauvegarde…", command=self.restore)
+        m.add_command(label="Restaurer une sauvegarde (.zip ou .db)…", command=self.restore)
+        m.add_command(label="Importer un dossier de données…", command=self.restore_folder)
+        m.add_separator()
+        m.add_command(label="Passer en mode portable (données à côté du programme)",
+                      command=self.make_portable)
         m.add_separator()
         m.add_command(label="Ouvrir le dossier des données", command=lambda: open_path(data_dir()))
         m.tk_popup(self.winfo_pointerx(), self.winfo_pointery())
@@ -483,28 +493,79 @@ class MainWindow(tk.Tk):
         messagebox.showinfo("Sauvegarde", f"Sauvegarde créée :\n{path}\n\n"
                             "Conseil : copiez-la sur une clé USB ou Google Drive.", parent=self)
 
-    def restore(self):
-        path = filedialog.askopenfilename(parent=self, filetypes=[("Sauvegarde", "*.zip")])
-        if not path:
+    def restore(self, source=None):
+        if source is None:
+            source = filedialog.askopenfilename(
+                parent=self, title="Choisir la sauvegarde",
+                filetypes=[("Sauvegarde (.zip ou .db)", "*.zip *.db"), ("Tous les fichiers", "*.*")])
+        if not source:
             return
-        with zipfile.ZipFile(path) as z:
-            names = z.namelist()
-            if "commandes.db" not in names:
-                messagebox.showerror("Restaurer", "Ce fichier n'est pas une sauvegarde valide.", parent=self)
-                return
-            if not messagebox.askyesno(
-                    "Restaurer", "Les données actuelles seront REMPLACÉES par la sauvegarde.\n"
-                                 "Continuer ?", icon="warning", parent=self):
-                return
-            self.db.close()
-            root = os.path.realpath(data_dir())
-            for n in names:
-                target = os.path.realpath(os.path.join(root, n))
-                if target.startswith(root + os.sep):
-                    z.extract(n, root)
+        kind, error = check_backup_source(source)
+        if error:
+            messagebox.showerror("Restaurer", error, parent=self)
+            return
+        if os.path.isdir(source) and os.path.realpath(source) == os.path.realpath(data_dir()):
+            messagebox.showinfo("Restaurer", "Ce dossier est déjà celui utilisé par le logiciel.",
+                                parent=self)
+            return
+        extra = ""
+        if kind == "db":
+            extra = ("\n\nAttention : un fichier .db contient les commandes mais pas les factures "
+                     "et photos. Pour tout récupérer, utilisez un .zip ou le dossier de données.")
+        if not messagebox.askyesno(
+                "Restaurer", "Les données actuelles seront REMPLACÉES par la sauvegarde.\n"
+                             "(Une copie de sécurité des données actuelles est faite avant.)"
+                             + extra + "\n\nContinuer ?", icon="warning", parent=self):
+            return
+        self.db.conn.commit()
+        try:
+            updater.auto_backup()
+        except OSError:
+            pass
+        self.db.close()
+        try:
+            import_data(source, kind)
+        except (OSError, zipfile.BadZipFile) as e:
+            messagebox.showerror("Restaurer", f"Échec de la restauration :\n{e}", parent=self)
         self.db = Database()
         self.refresh()
-        messagebox.showinfo("Restaurer", "Sauvegarde restaurée.", parent=self)
+        n = len(self.db.list_orders())
+        messagebox.showinfo("Restaurer", f"Sauvegarde restaurée : {n} commande(s).", parent=self)
+
+    def restore_folder(self):
+        folder = filedialog.askdirectory(
+            parent=self, title="Choisir le dossier de données (celui qui contient commandes.db)",
+            initialdir=user_dir() if os.path.isdir(user_dir()) else None)
+        if folder:
+            self.restore(folder)
+
+    def make_portable(self):
+        if is_portable():
+            messagebox.showinfo("Mode portable",
+                                f"Le logiciel est déjà en mode portable.\nDonnées : {data_dir()}",
+                                parent=self)
+            return
+        if not getattr(sys, "frozen", False):
+            messagebox.showinfo("Mode portable", "Disponible avec la version .exe.", parent=self)
+            return
+        if not messagebox.askyesno(
+                "Mode portable",
+                "Vos données seront copiées dans un dossier « data » à côté du programme :\n"
+                f"{portable_dir()}\n\nVous pourrez alors copier ce dossier complet "
+                "(programme + data) sur une clé USB ou un autre ordinateur.\n\nContinuer ?",
+                parent=self):
+            return
+        self.db.conn.commit()
+        self.db.close()
+        try:
+            os.makedirs(portable_dir())
+            copy_tree(user_dir(), portable_dir())
+        except OSError as e:
+            messagebox.showerror("Mode portable", f"Impossible de créer le dossier :\n{e}", parent=self)
+        self.db = Database()
+        self.refresh()
+        messagebox.showinfo("Mode portable",
+                            f"C'est fait. Les données sont maintenant dans :\n{data_dir()}", parent=self)
 
     def update_menu(self):
         m = tk.Menu(self, tearoff=0)
@@ -517,8 +578,9 @@ class MainWindow(tk.Tk):
         m.tk_popup(self.winfo_pointerx(), self.winfo_pointery())
 
     def about(self):
+        mode = "portable" if is_portable() else "normal (AppData)"
         messagebox.showinfo("À propos", f"{APP_NAME}\nVersion {VERSION}\n\n"
-                            f"Données : {data_dir()}", parent=self)
+                            f"Mode : {mode}\nDonnées : {data_dir()}", parent=self)
 
     @staticmethod
     def _cleanup_old_exe():

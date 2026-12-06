@@ -23,20 +23,104 @@ def app_dir():
     return os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
+def portable_dir():
+    return os.path.join(app_dir(), "data")
+
+
+def user_dir():
+    """Dossier des données en mode normal (AppData sous Windows)."""
+    if sys.platform.startswith("win"):
+        return os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "SuiviCommandes")
+    if sys.platform == "darwin":
+        return os.path.expanduser("~/Library/Application Support/SuiviCommandes")
+    return os.path.expanduser("~/.suivi_commandes")
+
+
+def is_portable():
+    return os.path.isdir(portable_dir())
+
+
 def data_dir():
     """Mode portable : si un dossier 'data' existe à côté du programme, on l'utilise.
     Sinon : dossier utilisateur (AppData sous Windows)."""
-    portable = os.path.join(app_dir(), "data")
-    if os.path.isdir(portable):
-        path = portable
-    elif sys.platform.startswith("win"):
-        path = os.path.join(os.environ.get("APPDATA", os.path.expanduser("~")), "SuiviCommandes")
-    elif sys.platform == "darwin":
-        path = os.path.expanduser("~/Library/Application Support/SuiviCommandes")
-    else:
-        path = os.path.expanduser("~/.suivi_commandes")
+    path = portable_dir() if is_portable() else user_dir()
     os.makedirs(path, exist_ok=True)
     return path
+
+
+def migrate_to_portable():
+    """Si le dossier 'data' (portable) est vide alors que des données existent dans AppData,
+    on les y copie. Retourne True si une copie a été faite."""
+    if not is_portable():
+        return False
+    src, dst = user_dir(), portable_dir()
+    if os.path.abspath(src) == os.path.abspath(dst):
+        return False
+    if os.path.exists(os.path.join(dst, "commandes.db")):
+        return False
+    if not os.path.exists(os.path.join(src, "commandes.db")):
+        return False
+    copy_tree(src, dst)
+    return True
+
+
+def copy_tree(src, dst):
+    for folder, _, files in os.walk(src):
+        rel = os.path.relpath(folder, src)
+        if rel.split(os.sep)[0] == "sauvegardes_auto":
+            continue
+        os.makedirs(os.path.join(dst, rel), exist_ok=True)
+        for name in files:
+            shutil.copy2(os.path.join(folder, name), os.path.join(dst, rel, name))
+
+
+def check_backup_source(source):
+    """Vérifie une sauvegarde : fichier .zip, fichier .db ou dossier de données.
+    Retourne (type, message d'erreur ou None)."""
+    if os.path.isdir(source):
+        db = os.path.join(source, "commandes.db")
+        if not os.path.exists(db):
+            return "dir", "Ce dossier ne contient pas de fichier « commandes.db »."
+        return "dir", _check_sqlite(db)
+    if source.lower().endswith(".zip"):
+        import zipfile
+        try:
+            with zipfile.ZipFile(source) as z:
+                if "commandes.db" not in z.namelist():
+                    return "zip", "Ce .zip n'est pas une sauvegarde de Suivi Commandes."
+        except zipfile.BadZipFile:
+            return "zip", "Fichier .zip abîmé ou illisible."
+        return "zip", None
+    return "db", _check_sqlite(source)
+
+
+def _check_sqlite(path):
+    try:
+        conn = sqlite3.connect(f"file:{path}?mode=ro", uri=True)
+        try:
+            conn.execute("SELECT COUNT(*) FROM orders").fetchone()
+        finally:
+            conn.close()
+    except sqlite3.Error:
+        return "Ce fichier n'est pas une base de Suivi Commandes."
+    return None
+
+
+def import_data(source, kind):
+    """Remplace les données actuelles par la sauvegarde (la base doit être fermée)."""
+    import zipfile
+    root = os.path.realpath(data_dir())
+    if kind == "zip":
+        with zipfile.ZipFile(source) as z:
+            for n in z.namelist():
+                target = os.path.realpath(os.path.join(root, n))
+                if target.startswith(root + os.sep):
+                    z.extract(n, root)
+    elif kind == "db":
+        shutil.copy2(source, os.path.join(root, "commandes.db"))
+    else:
+        if os.path.realpath(source) != root:
+            copy_tree(source, root)
 
 
 def attachments_dir():
