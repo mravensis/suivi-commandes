@@ -12,7 +12,8 @@ if errorlevel 1 (
 )
 python -m pip install --upgrade pip
 python -m pip install -r requirements.txt
-python -m PyInstaller --noconfirm --onefile --windowed --name SuiviCommandes --collect-data sv_ttk --icon icone.ico --add-data "icone.png;." SuiviCommandes.py
+python -m PyInstaller --noconfirm --onefile --console --name SuiviCommandes-Claude --exclude-module tkinter SuiviCommandes_Claude.py
+python -m PyInstaller --noconfirm --onefile --windowed --name SuiviCommandes --collect-data sv_ttk --icon icone.ico --add-data "icone.png;." --add-data "dist/SuiviCommandes-Claude.exe;connecteur" SuiviCommandes.py
 echo.
 echo Termine ! Le logiciel se trouve dans le dossier "dist" : dist\SuiviCommandes.exe
 pause

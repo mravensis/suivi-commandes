@@ -1,5 +1,12 @@
 # Historique des versions
 
+## 1.4.0
+- Nouveau : connecteur Claude Desktop (bouton 🤖 Claude → « Connecter à Claude Desktop »).
+  Dictez ou envoyez vos captures/factures à Claude : il prépare la fiche, vous montre les cases
+  remplies, et n'enregistre qu'après votre « oui ». Il peut aussi joindre les fichiers, chercher
+  et modifier des commandes.
+- La liste se met à jour toute seule quand Claude enregistre une commande.
+
 ## 1.3.0
 - Nouveau look moderne : en-tête bleu, tuiles de chiffres colorées (cliquables pour filtrer),
   cartes avec bordures, boutons modernes (style Windows 11), lignes alternées.

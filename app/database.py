@@ -40,9 +40,21 @@ def is_portable():
     return os.path.isdir(portable_dir())
 
 
+_DATA_DIR_OVERRIDE = None
+
+
+def set_data_dir(path):
+    """Force le dossier des données (utilisé par le connecteur Claude)."""
+    global _DATA_DIR_OVERRIDE
+    _DATA_DIR_OVERRIDE = path
+
+
 def data_dir():
     """Mode portable : si un dossier 'data' existe à côté du programme, on l'utilise.
     Sinon : dossier utilisateur (AppData sous Windows)."""
+    if _DATA_DIR_OVERRIDE:
+        os.makedirs(_DATA_DIR_OVERRIDE, exist_ok=True)
+        return _DATA_DIR_OVERRIDE
     path = portable_dir() if is_portable() else user_dir()
     os.makedirs(path, exist_ok=True)
     return path
@@ -192,6 +204,16 @@ MIGRATIONS = [
     );
     CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT);
     """,
+    # v2 : brouillons préparés par Claude, en attente de l'accord de l'utilisateur
+    """
+    CREATE TABLE drafts (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        created_at TEXT,
+        order_id INTEGER,
+        data TEXT,
+        files TEXT
+    );
+    """,
     # Pour ajouter une évolution plus tard : ajouter une chaîne ici, ex.
     # "ALTER TABLE orders ADD COLUMN weight_kg REAL;"
 ]
@@ -231,7 +253,7 @@ def days_left(order):
 class Database:
     def __init__(self, path=None):
         self.path = path or os.path.join(data_dir(), "commandes.db")
-        self.conn = sqlite3.connect(self.path)
+        self.conn = sqlite3.connect(self.path, timeout=15)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
         self._migrate()

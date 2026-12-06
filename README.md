@@ -23,6 +23,16 @@ qu'elles viennent par bateau, par avion avec un GP ou en express.
   dupliquer une commande, etc.
 - **Export Excel** (CSV) et **sauvegarde / restauration** (.zip) de toutes les données.
 
+## Remplir les commandes avec Claude Desktop
+
+1. Bouton **🤖 Claude → Connecter à Claude Desktop**, puis quittez complètement Claude Desktop et rouvrez-le.
+2. Parlez à Claude (micro de Claude ou Windows + H) et glissez vos captures, factures ou photos.
+3. Claude prépare la fiche et affiche le tableau des cases remplies. Corrigez en lui parlant.
+4. Répondez « oui » : la commande est enregistrée et apparaît dans le logiciel. Sans « oui », rien n'est enregistré.
+
+Le connecteur (`SuiviCommandes_Claude.py`, `app/claude_connector.py`) est inclus dans le .exe et
+se met à jour avec le logiciel.
+
 ## Installer sur Windows
 
 1. Installez Python : https://www.python.org/downloads/ (cochez **« Add Python to PATH »**).
@@ -72,4 +82,6 @@ Les nouveaux champs éventuels sont ajoutés à la base automatiquement (`MIGRAT
 | `app/main_window.py` | Fenêtre principale, rappels, export, sauvegarde, paramètres |
 | `app/order_dialog.py` | Fiche d'une commande (5 onglets) |
 | `app/widgets.py` | Champ date avec calendrier, ouverture de liens/fichiers |
+| `app/claude_connector.py` | Connecteur Claude Desktop (serveur MCP : brouillon → aperçu → accord) |
+| `app/claude_link.py` | Branchement du connecteur dans la configuration de Claude Desktop |
 | `app/updater.py` | Mises à jour (fichier ou en ligne), sauvegarde automatique |

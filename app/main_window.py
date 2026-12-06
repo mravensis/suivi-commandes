@@ -9,7 +9,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from tkinter import filedialog, messagebox, ttk
 
-from . import APP_NAME, VERSION, theme, updater
+from . import APP_NAME, VERSION, claude_link, theme, updater
 from .database import (FINAL_STATUSES, STATUSES, Database, copy_tree,
                        check_backup_source, data_dir, days_left, fmt_date, import_data,
                        is_portable, migrate_to_portable, portable_dir, user_dir)
@@ -77,6 +77,9 @@ class MainWindow(tk.Tk):
         self.after(600, self.check_alerts)
         self.after(4000, lambda: updater.startup_check(self))
         self._cleanup_old_exe()
+        self.after(2000, self._refresh_claude_link)
+        self._db_version = self._data_version()
+        self.after(3000, self._watch_external_changes)
         self._schedule_check()
 
     # ------------------------------------------------------------------ interface
@@ -102,6 +105,8 @@ class MainWindow(tk.Tk):
                  bg=theme.HEADER_BG, fg=theme.HEADER_SUB, font=(theme.FONT, 9)).pack(anchor="w")
         right = tk.Frame(head, bg=theme.HEADER_BG)
         right.pack(side="right")
+        theme.flat_button(right, "🤖  Claude", self.claude_menu, bg="#7c3aed", hover="#6d28d9").pack(
+            side="left", padx=3, ipady=3)
         for text, cmd in (("📊  Exporter (Excel)", self.export_csv), ("💾  Sauvegarde", self.backup_menu),
                           ("🔄  Mises à jour", self.update_menu), ("⚙  Paramètres", self.open_settings)):
             theme.flat_button(right, text, cmd, bg="#2b4aa8", hover="#3b5fc9").pack(
@@ -639,6 +644,59 @@ class MainWindow(tk.Tk):
         messagebox.showinfo("Mode portable",
                             f"C'est fait. Les données sont maintenant dans :\n{data_dir()}", parent=self)
 
+    # ------------------------------------------------------------------ Claude Desktop
+    def _data_version(self):
+        try:
+            return self.db.conn.execute("PRAGMA data_version").fetchone()[0]
+        except Exception:
+            return None
+
+    def _watch_external_changes(self):
+        """Rafraîchit la liste quand Claude (le connecteur) enregistre une commande."""
+        v = self._data_version()
+        if v is not None and v != self._db_version:
+            self._db_version = v
+            self.refresh()
+        self.after(3000, self._watch_external_changes)
+
+    def _refresh_claude_link(self):
+        if claude_link.refresh_if_installed():
+            self.stats.config(text="Connecteur Claude mis à jour : redémarrez Claude Desktop pour l'utiliser.")
+
+    def claude_menu(self):
+        m = tk.Menu(self, tearoff=0)
+        installed = claude_link.is_installed()
+        m.add_command(label=("✔ Connecté à Claude Desktop — reconnecter" if installed
+                             else "Connecter à Claude Desktop"), command=self.connect_claude)
+        m.add_command(label="Comment l'utiliser ?", command=lambda: ClaudeHelp(self, installed))
+        if installed:
+            m.add_separator()
+            m.add_command(label="Déconnecter de Claude Desktop", command=self.disconnect_claude)
+        m.tk_popup(self.winfo_pointerx(), self.winfo_pointery())
+
+    def connect_claude(self):
+        if not claude_link.claude_desktop_found():
+            if not messagebox.askyesno(
+                    "Claude Desktop", "Claude Desktop ne semble pas installé sur cet ordinateur "
+                    "(ou n'a jamais été ouvert).\n\nPréparer quand même la connexion ?", parent=self):
+                return
+        try:
+            claude_link.install()
+        except (claude_link.LinkError, OSError) as e:
+            messagebox.showerror("Claude Desktop", f"Connexion impossible :\n{e}", parent=self)
+            return
+        ClaudeHelp(self, True, just_connected=True)
+
+    def disconnect_claude(self):
+        if messagebox.askyesno("Claude Desktop", "Retirer le connecteur Suivi Commandes de Claude Desktop ?",
+                               parent=self):
+            try:
+                claude_link.uninstall()
+            except (claude_link.LinkError, OSError) as e:
+                messagebox.showerror("Claude Desktop", str(e), parent=self)
+                return
+            messagebox.showinfo("Claude Desktop", "Connecteur retiré. Redémarrez Claude Desktop.", parent=self)
+
     def update_menu(self):
         m = tk.Menu(self, tearoff=0)
         m.add_command(label="Rechercher une mise à jour en ligne",
@@ -738,6 +796,60 @@ class AlertWindow(tk.Toplevel):
     def ack(self):
         self.parent.db.acknowledge([a[0] for a in self.alerts])
         self.destroy()
+
+
+class ClaudeHelp(tk.Toplevel):
+    """Mode d'emploi du connecteur Claude Desktop."""
+
+    def __init__(self, parent, installed, just_connected=False):
+        super().__init__(parent)
+        self.title("Claude Desktop")
+        self.configure(bg=theme.CARD)
+        self.transient(parent)
+        self.resizable(False, False)
+        head = tk.Frame(self, bg="#7c3aed", padx=20, pady=12)
+        head.pack(fill="x")
+        title = ("✅  Connecté à Claude Desktop !" if just_connected else
+                 "🤖  Remplir les commandes avec Claude" if installed else "🤖  Claude Desktop (non connecté)")
+        tk.Label(head, text=title, bg="#7c3aed", fg="white", font=(theme.FONT, 14, "bold")).pack(anchor="w")
+        body = tk.Frame(self, bg=theme.CARD, padx=22, pady=16)
+        body.pack(fill="both", expand=True)
+        steps = []
+        if just_connected:
+            steps.append(("1", "Fermez COMPLÈTEMENT Claude Desktop : clic droit sur son icône près de "
+                               "l'horloge (en bas à droite) → Quitter. Puis rouvrez-le."))
+            steps.append(("2", "Dans Claude, cliquez sur le bouton « + » ou l'icône des outils sous la zone "
+                               "de texte : « suivi-commandes » doit apparaître."))
+        elif not installed:
+            steps.append(("!", "Cliquez d'abord sur 🤖 Claude → « Connecter à Claude Desktop »."))
+        steps += [
+            ("🎤", "Parlez ou écrivez à Claude (dictée : bouton micro de Claude, ou touches Windows + H). Ex. :\n"
+                   "« Nouvelle commande Alibaba : 2 machines à coudre, 450 000 FCFA, pour Awa Diop, "
+                   "par bateau, tracking MSKU7788123, à récupérer au port de Dakar. »"),
+            ("📎", "Glissez aussi vos captures, factures ou photos dans la conversation : Claude les lit. "
+                   "Pour les ranger dans la fiche, dites « joins la facture » : il la retrouve dans "
+                   "Téléchargements, Bureau ou Captures d'écran."),
+            ("👀", "Claude vous montre le tableau des cases remplies. Corrigez simplement en lui parlant "
+                   "(« non, le prix c'est 500 000 »)."),
+            ("✅", "Répondez « oui, enregistre » : la commande apparaît toute seule dans le logiciel. "
+                   "Sans votre oui, rien n'est enregistré. Claude Desktop peut aussi vous demander "
+                   "d'autoriser l'outil : cliquez « Autoriser »."),
+            ("🔎", "Vous pouvez aussi demander : « Où en est la commande d'Awa ? », « Passe la commande 12 "
+                   "en arrivé », « Quelles commandes arrivent cette semaine ? »"),
+        ]
+        for icon, text in steps:
+            row = tk.Frame(body, bg=theme.CARD)
+            row.pack(fill="x", pady=5)
+            tk.Label(row, text=icon, bg="#ede9fe", fg="#6d28d9", width=3, font=(theme.FONT, 11, "bold")).pack(
+                side="left", anchor="n", padx=(0, 12), ipady=2)
+            tk.Label(row, text=text, bg=theme.CARD, fg=theme.TEXT, justify="left", wraplength=520,
+                     font=(theme.FONT, 10), anchor="w").pack(side="left", fill="x")
+        ttk.Button(body, text="Compris", style="Accent.TButton", command=self.destroy).pack(
+            anchor="e", pady=(14, 0))
+        self.update_idletasks()
+        x = parent.winfo_rootx() + (parent.winfo_width() - self.winfo_width()) // 2
+        y = parent.winfo_rooty() + 80
+        self.geometry(f"+{max(x, 0)}+{max(y, 0)}")
 
 
 class ExitDialog(tk.Toplevel):
