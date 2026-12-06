@@ -1,0 +1,36 @@
+name: Construire et publier SuiviCommandes.exe
+
+# Pour publier une nouvelle version :
+#   1. changer VERSION dans app/__init__.py (ex. 1.2.0)
+#   2. git tag v1.2.0 && git push --tags
+# Le .exe est construit sous Windows et publié dans "Releases".
+# Le logiciel le détecte tout seul si l'adresse des mises à jour est :
+#   https://api.github.com/repos/<utilisateur>/<depot>/releases/latest
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: pyinstaller --noconfirm --onefile --windowed --name SuiviCommandes --icon icone.ico --add-data "icone.png;." SuiviCommandes.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: SuiviCommandes-windows
+          path: dist/SuiviCommandes.exe
+      - if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: dist/SuiviCommandes.exe
+          body_path: CHANGELOG.md
