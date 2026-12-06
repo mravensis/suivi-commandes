@@ -1,5 +1,9 @@
 # Historique des versions
 
+## 1.5.0
+- Nouveau : rappels sur le téléphone par Telegram (bouton 📱 Telegram). Gratuit, avec votre propre
+  robot Telegram ; aucun numéro de téléphone n'est utilisé. Chaque rappel est envoyé une fois par jour.
+
 ## 1.4.1
 - Connexion à Claude Desktop par une EXTENSION officielle (.mcpb) : le bouton 🤖 Claude → « Connecter »
   crée l'extension et l'ouvre dans Claude Desktop, qui propose de l'installer.

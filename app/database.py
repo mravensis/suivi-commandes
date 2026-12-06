@@ -168,6 +168,11 @@ DEFAULT_SETTINGS = {
     "auto_update": "1",
     "last_update_check": "",
     "skipped_version": "",
+    # Telegram
+    "telegram_enabled": "0",
+    "telegram_token": "",
+    "telegram_chat_id": "",
+    "telegram_sent": "{}",
 }
 
 ORDER_FIELDS = [

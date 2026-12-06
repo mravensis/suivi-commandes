@@ -9,7 +9,7 @@ from collections import defaultdict
 from datetime import date, datetime
 from tkinter import filedialog, messagebox, ttk
 
-from . import APP_NAME, VERSION, claude_link, theme, updater
+from . import APP_NAME, VERSION, claude_link, telegram, theme, updater
 from .database import (FINAL_STATUSES, STATUSES, Database, copy_tree,
                        check_backup_source, data_dir, days_left, fmt_date, import_data,
                        is_portable, migrate_to_portable, portable_dir, user_dir)
@@ -105,6 +105,8 @@ class MainWindow(tk.Tk):
                  bg=theme.HEADER_BG, fg=theme.HEADER_SUB, font=(theme.FONT, 9)).pack(anchor="w")
         right = tk.Frame(head, bg=theme.HEADER_BG)
         right.pack(side="right")
+        theme.flat_button(right, "📱  Telegram", lambda: TelegramDialog(self), bg="#0088cc",
+                          hover="#006699").pack(side="left", padx=3, ipady=3)
         theme.flat_button(right, "🤖  Claude", self.claude_menu, bg="#7c3aed", hover="#6d28d9").pack(
             side="left", padx=3, ipady=3)
         for text, cmd in (("📊  Exporter (Excel)", self.export_csv), ("💾  Sauvegarde", self.backup_menu),
@@ -417,6 +419,8 @@ class MainWindow(tk.Tk):
         self.after(minutes * 60 * 1000, lambda: (self.refresh(), self.check_alerts(), self._schedule_check()))
 
     def check_alerts(self, force=False):
+        if not force:
+            telegram.send_pending_async(self)
         alerts = self.db.compute_alerts() if force else self.db.unacknowledged_alerts()
         if not alerts:
             if force:
@@ -864,6 +868,156 @@ class ClaudeHelp(tk.Toplevel):
         x = parent.winfo_rootx() + (parent.winfo_width() - self.winfo_width()) // 2
         y = parent.winfo_rooty() + 80
         self.geometry(f"+{max(x, 0)}+{max(y, 0)}")
+
+
+class TelegramDialog(tk.Toplevel):
+    """Configuration des rappels sur le téléphone (robot Telegram)."""
+
+    def __init__(self, parent):
+        super().__init__(parent)
+        self.app = parent
+        self.db = parent.db
+        self.title("Rappels sur Telegram")
+        self.configure(bg=theme.CARD)
+        self.transient(parent)
+        self.resizable(False, False)
+        head = tk.Frame(self, bg="#0088cc", padx=20, pady=12)
+        head.pack(fill="x")
+        tk.Label(head, text="📱  Recevoir les rappels sur Telegram", bg="#0088cc", fg="white",
+                 font=(theme.FONT, 14, "bold")).pack(anchor="w")
+        tk.Label(head, text="Gratuit. Aucun numéro de téléphone n'est utilisé.", bg="#0088cc", fg="#d6f0ff",
+                 font=(theme.FONT, 9)).pack(anchor="w")
+        body = tk.Frame(self, bg=theme.CARD, padx=22, pady=14)
+        body.pack(fill="both", expand=True)
+
+        def step(num, text):
+            row = tk.Frame(body, bg=theme.CARD)
+            row.pack(fill="x", pady=(10, 3))
+            tk.Label(row, text=num, bg="#e0f2fe", fg="#0369a1", width=3,
+                     font=(theme.FONT, 11, "bold")).pack(side="left", anchor="n", padx=(0, 10), ipady=2)
+            tk.Label(row, text=text, bg=theme.CARD, fg=theme.TEXT, justify="left", wraplength=500,
+                     font=(theme.FONT, 10), anchor="w").pack(side="left", fill="x")
+            return row
+
+        step("1", "Sur votre téléphone, ouvrez Telegram et cherchez « BotFather » (avec le badge bleu ✔). "
+                  "Envoyez-lui /newbot, puis choisissez un nom (ex. Mes commandes) et un identifiant qui "
+                  "finit par « bot » (ex. mescommandes2026_bot). BotFather vous donne un JETON.")
+        step("2", "Recopiez ce jeton ici (ou envoyez-le-vous sur Telegram Desktop / WhatsApp Web pour le copier-coller) :")
+        line = tk.Frame(body, bg=theme.CARD)
+        line.pack(fill="x", padx=(44, 0))
+        self.token = tk.StringVar(value=self.db.get_setting("telegram_token"))
+        ttk.Entry(line, textvariable=self.token, width=52).pack(side="left", fill="x", expand=True)
+        ttk.Button(line, text="Vérifier", command=self.check_token).pack(side="left", padx=(6, 0))
+        self.bot_label = tk.Label(body, text="", bg=theme.CARD, fg=theme.MUTED, font=(theme.FONT, 9), anchor="w")
+        self.bot_label.pack(fill="x", padx=(44, 0))
+
+        step("3", "Dans Telegram, ouvrez VOTRE robot (cherchez son identifiant) et appuyez sur « DÉMARRER » "
+                  "(ou envoyez-lui /start). Puis cliquez sur « Associer mon téléphone ».")
+        line2 = tk.Frame(body, bg=theme.CARD)
+        line2.pack(fill="x", padx=(44, 0))
+        ttk.Button(line2, text="🔗  Associer mon téléphone", command=self.link).pack(side="left")
+        self.chat_label = tk.Label(line2, text="", bg=theme.CARD, fg=theme.MUTED, font=(theme.FONT, 9, "bold"))
+        self.chat_label.pack(side="left", padx=10)
+
+        step("4", "Testez, puis activez :")
+        line3 = tk.Frame(body, bg=theme.CARD)
+        line3.pack(fill="x", padx=(44, 0))
+        ttk.Button(line3, text="✉  Envoyer un message de test", command=self.test).pack(side="left")
+        ttk.Button(line3, text="Envoyer les rappels du jour", command=self.send_today).pack(side="left", padx=6)
+        self.enabled = tk.BooleanVar(value=self.db.get_setting("telegram_enabled") == "1")
+        ttk.Checkbutton(body, text="Envoyer automatiquement mes rappels sur Telegram",
+                        variable=self.enabled).pack(anchor="w", padx=(44, 0), pady=(10, 0))
+        tk.Label(body, text="Les rappels partent quand le logiciel est ouvert (au démarrage puis à chaque "
+                            "vérification). Chaque rappel est envoyé une fois par jour.",
+                 bg=theme.CARD, fg=theme.MUTED, font=(theme.FONT, 9), justify="left", wraplength=540).pack(
+            anchor="w", padx=(44, 0), pady=(4, 0))
+
+        btns = tk.Frame(body, bg=theme.CARD)
+        btns.pack(fill="x", pady=(16, 0))
+        ttk.Button(btns, text="Annuler", command=self.destroy).pack(side="right")
+        ttk.Button(btns, text="Enregistrer", style="Accent.TButton", command=self.save).pack(side="right", padx=6)
+        self._show_chat()
+        self.update_idletasks()
+        x = parent.winfo_rootx() + (parent.winfo_width() - self.winfo_width()) // 2
+        self.geometry(f"+{max(x, 0)}+{max(parent.winfo_rooty() + 40, 0)}")
+        self.grab_set()
+
+    def _show_chat(self):
+        if self.db.get_setting("telegram_chat_id"):
+            self.chat_label.config(text="✔ Téléphone associé", fg="#16a34a")
+        else:
+            self.chat_label.config(text="Pas encore associé", fg=theme.MUTED)
+
+    def _run(self, func, on_ok, busy):
+        """Exécute un appel Telegram sans bloquer la fenêtre."""
+        self.config(cursor="watch")
+        self.bot_label.config(text=busy, fg=theme.MUTED)
+
+        def worker():
+            try:
+                res = func()
+                self.after(0, lambda: (self.config(cursor=""), on_ok(res)))
+            except telegram.TelegramError as e:
+                self.after(0, lambda: (self.config(cursor=""), self.bot_label.config(text="", fg=theme.MUTED),
+                                       messagebox.showerror("Telegram", str(e), parent=self)))
+
+        import threading
+        threading.Thread(target=worker, daemon=True).start()
+
+    def check_token(self):
+        token = self.token.get().strip()
+        self._run(lambda: telegram.bot_name(token),
+                  lambda name: self.bot_label.config(text=f"✔ Jeton valide : votre robot est @{name}", fg="#16a34a"),
+                  "Vérification…")
+
+    def link(self):
+        token = self.token.get().strip()
+
+        def ok(res):
+            self.bot_label.config(text="")
+            if not res:
+                messagebox.showwarning("Telegram", "Aucun message reçu par votre robot.\n\nOuvrez votre robot "
+                                       "dans Telegram, appuyez sur DÉMARRER (ou envoyez /start), attendez "
+                                       "quelques secondes puis recliquez sur « Associer ».", parent=self)
+                return
+            chat_id, name = res
+            self.db.set_setting("telegram_token", token)
+            self.db.set_setting("telegram_chat_id", chat_id)
+            self._show_chat()
+            messagebox.showinfo("Telegram", f"Téléphone associé{(' : ' + name) if name else ''} ✔", parent=self)
+
+        self._run(lambda: telegram.find_chat(token), ok, "Recherche de votre message…")
+
+    def test(self):
+        token, chat = self.token.get().strip(), self.db.get_setting("telegram_chat_id")
+        self._run(lambda: telegram.send(token, chat, "✅ Suivi Commandes est bien relié à votre Telegram.\n"
+                                                     "Vous recevrez ici vos rappels de commandes."),
+                  lambda r: (self.bot_label.config(text=""),
+                             messagebox.showinfo("Telegram", "Message envoyé : regardez votre téléphone 📱",
+                                                 parent=self)),
+                  "Envoi…")
+
+    def send_today(self):
+        token, chat = self.token.get().strip(), self.db.get_setting("telegram_chat_id")
+        alerts = self.db.compute_alerts()
+        if not alerts:
+            messagebox.showinfo("Telegram", "Aucun rappel aujourd'hui.", parent=self)
+            return
+        text = telegram.format_alerts(alerts)
+        self._run(lambda: telegram.send(token, chat, text),
+                  lambda r: (self.bot_label.config(text=""), telegram.mark_sent(self.db, [a[0] for a in alerts]),
+                             messagebox.showinfo("Telegram", f"{len(alerts)} rappel(s) envoyé(s).", parent=self)),
+                  "Envoi…")
+
+    def save(self):
+        self.db.set_setting("telegram_token", self.token.get().strip())
+        if self.enabled.get() and not self.db.get_setting("telegram_chat_id"):
+            messagebox.showwarning("Telegram", "Associez d'abord votre téléphone (étape 3).", parent=self)
+            return
+        self.db.set_setting("telegram_enabled", "1" if self.enabled.get() else "0")
+        self.destroy()
+        if self.enabled.get():
+            telegram.send_pending_async(self.app)
 
 
 class ExitDialog(tk.Toplevel):
