@@ -1,0 +1,5 @@
+-keepattributes *Annotation*, InnerClasses, Signature
+-keep,includedescriptorclasses class com.autodiag.pro.**$$serializer { *; }
+-keepclassmembers class com.autodiag.pro.** { *** Companion; }
+-keep class com.google.android.filament.** { *; }
+-dontwarn org.slf4j.**

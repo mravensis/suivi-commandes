@@ -11,3 +11,7 @@ android/app/build/
 android/local.properties
 *.apk
 !dist/*.apk
+android/.kotlin/
+
+# AutoDiag AI Pro : le paquet Kotlin "data" est du code source
+!android/app/src/main/java/com/autodiag/pro/data/

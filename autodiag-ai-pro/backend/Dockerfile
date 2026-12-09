@@ -5,6 +5,7 @@ WORKDIR /srv
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 COPY app ./app
+COPY worker.py .
 RUN useradd -m autodiag && mkdir -p /data && chown autodiag /data
 USER autodiag
 ENV STORAGE_DIR=/data/storage RESEARCH_CACHE_DIR=/data/research-cache
