@@ -1,0 +1,131 @@
+{
+"findings": [
+{
+"id": "ff_timing",
+"severity": "info",
+"evidence": [
+"doc:ff:1:144",
+"doc:ff:1:143",
+"doc:ff:1:153",
+"doc:ff:1:52",
+"doc:ff:1:43"
+]
+},
+{
+"id": "fuel_trim_b1_freeze_frame_P017200",
+"severity": "important",
+"evidence": [
+"doc:ff:1:114",
+"doc:ff:1:94"
+]
+},
+{
+"id": "total_fuel_trim_b1_freeze_frame_P017200",
+"severity": "info",
+"evidence": [
+"doc:ff:1:146"
+]
+},
+{
+"id": "af_learning_freeze_frame_P017200",
+"severity": "attention",
+"evidence": [
+"doc:ff:1:2",
+"doc:ff:1:3",
+"doc:ff:1:4",
+"doc:ff:1:5",
+"doc:ff:1:6"
+]
+},
+{
+"id": "conditions_freeze_frame_P017200",
+"severity": "info",
+"evidence": [
+"doc:ff:1:31"
+]
+},
+{
+"id": "misfire_counts_freeze_frame_P017200",
+"severity": "attention",
+"evidence": [
+"doc:ff:1:15"
+]
+},
+{
+"id": "data_validity_freeze_frame_P017200",
+"severity": "info",
+"evidence": [
+"doc:ff:1:18",
+"doc:ff:1:54",
+"doc:ff:1:55",
+"doc:ff:1:56",
+"doc:ff:1:57",
+"doc:ff:1:58",
+"doc:ff:1:107"
+]
+}
+],
+"profile": {
+"make": {
+"value": "Toyota",
+"status": "report"
+},
+"model": {
+"value": "Corolla HV",
+"status": "report"
+},
+"engine_code": {
+"value": "8ZR-FXE",
+"status": "report"
+},
+"model_code": {
+"value": "ZWE211",
+"status": "report"
+},
+"region": {
+"value": "Europe/Others",
+"status": "report"
+},
+"odometer_km": {
+"value": 56436,
+"status": "report"
+},
+"fuel": {
+"value": "Essence (Gasoline/petrol)",
+"status": "ecu"
+},
+"manufacture_date": {
+"value": null,
+"status": "unknown"
+},
+"generation": {
+"value": null,
+"status": "unknown"
+},
+"displacement_cc": {
+"value": null,
+"status": "unknown"
+},
+"power": {
+"value": null,
+"status": "unknown"
+},
+"engine_family_description": {
+"value": null,
+"status": "unknown"
+},
+"color": {
+"value": null,
+"status": "not_applicable"
+},
+"trim": {
+"value": null,
+"status": "not_applicable"
+},
+"equipment": {
+"value": null,
+"status": "not_applicable"
+}
+},
+"conflicts": []
+}

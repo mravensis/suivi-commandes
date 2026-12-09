@@ -28,22 +28,25 @@ Légende : ✅ vérifié par test ou exécution · 🟡 implémenté, non vérif
 
 **Tests backend : 59 réussis** (`python -m pytest -q`).
 
-## Android
+## Android (v0.2.0 — autonome, sans serveur)
 | Fonction | État | Vérification |
 |---|---|---|
-| Projet Gradle (AGP 8.13, Kotlin 2.2, SDK 36, min 26) | ✅ | `assembleDebug` et `assembleRelease` (R8) réussissent |
-| 17 écrans, navigation tiroir / rail tablette, thème sombre/clair | 🟡 | compilés ; **non exécutés** (pas d'accélération KVM ni d'image système pour un émulateur) |
-| FR / EN / AR (RTL) | 🟡 | ressources présentes dans l'APK (`aapt2` : ar, en, fr) ; affichage non vérifié. Les contenus d'analyse générés par le serveur sont en français |
-| Données hors connexion (Room), jeton chiffré, aucune clé API dans l'APK | ✅ / 🟡 | vérifié par inspection de l'APK (permissions : INTERNET, état réseau + permissions WorkManager ; aucune Bluetooth/USB) ; comportement non exécuté |
-| Analyse en arrière-plan (WorkManager) avec progression réelle | 🟡 | compilé |
-| OCR ML Kit pour mesures | 🟡 | compilé ; extraction numérique testée (JVM) |
-| Visualiseur 3D GLB (Filament : rotation, zoom, vues, plein écran) | 🟡 | compilé ; rendu non vérifié sur appareil |
-| Photo photoréaliste automatique | ❌ | volontairement non fait sans source sous licence : photo réelle fournie par l'utilisateur, ou silhouette « illustrative » |
-| Tests unitaires JVM | ✅ | 3 tests ; `lintDebug` : 0 erreur |
-| HTTPS obligatoire en release ; HTTP (réseau local) en debug uniquement | ✅ | vérifié dans les APK |
-| Adresse serveur à saisir (aucune adresse fictive), bouton « Enregistrer + test », erreurs réseau explicites | 🟡 | compilé ; non exécuté sur appareil |
+| Projet Gradle (AGP 8.13, Kotlin 2.2, SDK 36, min 26) | ✅ | `assembleDebug`, `assembleRelease` (R8) et `lintDebug` (0 erreur) réussissent |
+| Moteur embarqué : parseur Autel (PdfBox-Android), validation, catalogue, constats, fiche véhicule, séparation des véhicules | ✅ | **parité exacte avec le backend Python** sur les 3 rapports anonymisés (JVM) : Hilux **212** lignes, Corolla **255**, Freeze Frame `P017200` → STFT −11,719 %, LTFT −21,875 %, Total Fuel Trim −0,352 *times* ; statuts, traductions, constats et fiche identiques |
+| CSV / Excel .xlsx / texte manuel | ✅ | tests JVM (doublons conservés) ; `.xls` ancien refusé avec message |
+| OCR images et PDF scannés (ML Kit, PdfRenderer) | 🟡 | compilé ; non exécuté sur appareil |
+| Hypothèses par règles (P0172), mode guidé, comparaison avant/après | ✅ | tests JVM (jamais « forte » sans source ; pas de verdict sans référence ; refus véhicules différents) |
+| Claude (SDK officiel anthropic-java, web search, reprise `pause_turn`, effort élevé en Expertise max) | 🟡 | testé contre un **serveur local** renvoyant des réponses au format documenté (requête, citations, sources, erreurs 401). **Aucun appel réel** : pas de clé dans cet environnement |
+| ChatGPT (Responses API + `web_search`) et Gemini (`generateContent` + `google_search`) | 🟡 | requêtes et lecture des réponses testées contre des exemples au format documenté ; **aucun appel réel** |
+| Conclusion croisée, garde-fous, contre-expertise, échec d'une IA affiché (jamais simulé) | ✅ / 🟡 | testés avec des fournisseurs simulés ; qualité des réponses réelles non évaluée |
+| Clés API chiffrées (EncryptedSharedPreferences), aucune clé dans l'APK, contexte anonymisé (pas de VIN/immatriculation) | ✅ | test : aucun motif VIN dans les données envoyées |
+| Rapport PDF technique / client sur le téléphone | 🟡 | compilé ; rendu non vérifié sur appareil |
+| 17 écrans, FR/EN/AR (RTL), 3D GLB (Filament), analyse en arrière-plan avec notification | 🟡 | compilés ; **non exécutés** (pas d'émulateur disponible) |
+| Photo photoréaliste automatique | ❌ | volontairement non fait sans source sous licence |
+| Tests unitaires JVM | ✅ | **29 tests** |
 
-APK de test : `android/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk` (≈ 42 Mo, non versionné).
+Le mode guidé est conservé en mémoire pendant l'utilisation (perdu si l'application est fermée).
+Les dossiers créés avec l'ancienne version « serveur » restent consultables mais doivent être ré-analysés.
 
 ## Limites connues
 - Les définitions DTC locales (P0171/P0172) sont **génériques SAE** et marquées « à confirmer » ; le reste doit
@@ -51,5 +54,7 @@ APK de test : `android/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk` (≈
 - Aucune valeur de référence constructeur n'est embarquée : elles ne s'affichent qu'une fois sourcées.
 - Connecteurs Autodata / ALLDATA / HaynesPro / Identifix : non implémentés (nécessitent des accès sous contrat ;
   jamais de contournement).
-- Les tarifs utilisés pour le suivi des coûts sont indicatifs (`.env`) et doivent être mis à jour.
+- Application : le coût n'est pas estimé en euros (tarifs variables) ; les jetons consommés et le nombre de
+  recherches web sont affichés après chaque analyse. Les noms de modèles OpenAI/Gemini par défaut peuvent
+  devenir obsolètes : le bouton « tester les clés » signale un modèle absent et liste ceux disponibles.
 - Le dépôt GitHub est public : seuls des rapports **anonymisés** y figurent.

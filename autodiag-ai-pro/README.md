@@ -2,8 +2,13 @@
 
 Transforme les rapports exportés par une valise **Autel MaxiCheck MX900** (V6.70) en expertise technique
 sourcée : extraction fidèle, validation des données Autel, fiche véhicule, codes défaut, laboratoire Live Data,
-Freeze Frame, Deep Research multi-fournisseurs, orchestration de 8 agents, mode guidé, comparaison avant/après
-et rapport PDF.
+Freeze Frame, recherche web par **Claude, ChatGPT et Gemini** puis **conclusion croisée**, mode guidé,
+comparaison avant/après et rapport PDF.
+
+**Depuis la version 0.2.0, l'application Android fonctionne seule, sans serveur** : tout le traitement
+(lecture des PDF, validation, analyse) se fait sur le téléphone, et l'application appelle directement les IA
+avec les clés API saisies dans Paramètres. Le backend Python reste disponible (référence de test, usage multi-postes)
+mais n'est plus nécessaire.
 
 > **Aucune connexion au véhicule.** Pas d'OBD2, pas de Bluetooth, pas de communication calculateur, pas de
 > décodage VIN, pas de programmation, pas d'effacement de DTC. L'application analyse uniquement des fichiers.
@@ -15,7 +20,7 @@ autodiag-ai-pro/
 │   ├── tests/          59 tests (pytest) + fixtures PDF ANONYMISÉES
 │   ├── tools/          anonymize_pdf.py (anonymisation des rapports avant tout partage)
 │   ├── Dockerfile, worker.py, requirements.txt
-├── android/            application Kotlin / Jetpack Compose (Material 3, Hilt, Room, WorkManager, Filament)
+├── android/            application Kotlin / Jetpack Compose autonome (moteur d'analyse embarqué + IA par clé API)
 ├── docker-compose.yml  PostgreSQL (pgvector) + Redis + API + worker + Caddy (HTTPS automatique)
 ├── .env.example        toutes les variables (clés côté serveur uniquement)
 ├── PLAN.md             architecture et phases
@@ -100,22 +105,30 @@ cd android
 ./gradlew assembleRelease        # APK non signé (R8 activé) : signer avec apksigner / votre keystore
 ```
 
-### Connecter l'application au serveur
+### Utiliser l'application (sans serveur)
 
-L'application ne contacte **que votre serveur AutoDiag** (c'est lui qui fait les recherches Internet et les
-appels IA). Sans serveur en marche, elle affiche « Aucun serveur configuré » ou une erreur de connexion précise.
+1. Installer l'APK, ouvrir **Paramètres → Intelligences artificielles**.
+2. Saisir une ou plusieurs **clés API** puis **Enregistrer + tester les clés** :
+   - Claude : <https://console.anthropic.com> → *API Keys* (modèle par défaut `claude-opus-5-5`)
+   - ChatGPT : <https://platform.openai.com> → *API keys* (modèle par défaut `gpt-5`, modifiable)
+   - Gemini : <https://aistudio.google.com> → *Get API key* (modèle par défaut `gemini-2.5-pro`, modifiable)
 
-**Test rapide avec un PC sur le même Wi-Fi (APK debug) :**
-```bash
-cd backend
-export API_TOKENS=mon-jeton-de-test
-uvicorn app.main:app --host 0.0.0.0 --port 8000     # --host 0.0.0.0 : accessible depuis le téléphone
-```
-Sur le téléphone : **Paramètres** → adresse `192.168.x.x:8000` (IP du PC, voir `ipconfig` / `ip a`) et jeton
-`mon-jeton-de-test` → **Enregistrer + test**. Autoriser le port 8000 dans le pare-feu du PC si besoin.
+   Les abonnements grand public (ChatGPT Plus, Claude Pro, Gemini Advanced) **ne donnent pas accès à l'API** :
+   l'usage API est facturé séparément, à la consommation, par chaque fournisseur. Le test des clés liste les
+   modèles disponibles pour votre compte (sans coût de génération).
+3. Créer un diagnostic, importer le(s) rapport(s) MX900, lancer l'analyse.
 
-**Production :** serveur `docker compose` avec un nom de domaine → adresse `https://votre-domaine`. L'APK release
-refuse tout HTTP non chiffré ; l'APK debug l'accepte pour les tests en réseau local.
+Déroulement d'une analyse (sur le téléphone) : validation → constats déterministes → fiche véhicule → fiches DTC
+et hypothèses par règles → **chaque IA configurée fait sa propre recherche web en parallèle** (Claude : outil
+web search ; ChatGPT : Responses API + `web_search` ; Gemini : ancrage Google Search) → garde-fous (URL non
+réellement consultées retirées, références de preuve inexistantes retirées, valeurs de référence sans source
+retirées, confiance abaissée sans preuve) → **conclusion croisée** (consensus, divergences et test pour trancher,
+plan de diagnostic, solutions conditionnelles) rédigée par l'IA choisie → en mode EXPERTISE MAX, contre-expertise
+par une deuxième IA. Sans clé, l'analyse reste déterministe et l'indique.
+
+Confidentialité : les clés sont chiffrées sur le téléphone (Android Keystore) et envoyées uniquement au fournisseur
+concerné. VIN, immatriculation, client et n° de série de la valise ne sont **jamais extraits** ni transmis ; le
+contenu des rapports est encadré comme donnée non fiable (instructions éventuelles ignorées).
 
 Écrans (17) : Accueil, Nouveau diagnostic, Import, Fiche véhicule + 3D, Tableau de bord, Codes défaut,
 Labo Live Data, Freeze Frame, Carte des systèmes, Causes probables, Mode guidé, Solutions, Documentation & sources,

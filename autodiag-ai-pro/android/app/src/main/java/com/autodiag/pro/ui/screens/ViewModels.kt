@@ -10,7 +10,7 @@ import androidx.work.WorkInfo
 import androidx.work.WorkManager
 import com.autodiag.pro.data.CaseRepository
 import com.autodiag.pro.data.local.CaseEntity
-import com.autodiag.pro.data.remote.MeasureIn
+import com.autodiag.pro.data.MeasureIn
 import com.autodiag.pro.data.settings.AppSettings
 import com.autodiag.pro.data.settings.SettingsStore
 import com.autodiag.pro.work.AnalysisWorker
@@ -24,7 +24,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonObject
-import retrofit2.HttpException
+import kotlinx.coroutines.flow.map
 import java.io.File
 import javax.inject.Inject
 
@@ -32,34 +32,23 @@ import javax.inject.Inject
 fun Throwable.readable(): String {
     val chain = generateSequence(this) { it.cause }.toList()
     fun has(name: String) = chain.any { it.javaClass.simpleName == name }
-    val text = chain.joinToString(" ") { it.message.orEmpty() }
     return when {
-        this is com.autodiag.pro.di.ServerNotConfigured -> message!!
-        this is HttpException && code() == 401 -> "Jeton refusé par le serveur (401) : vérifiez le jeton dans Paramètres (variable API_TOKENS du serveur)."
-        this is HttpException && code() == 503 -> "Le serveur n'a aucun jeton configuré (503) : définir API_TOKENS sur le serveur."
-        this is HttpException && code() == 429 -> "Trop de requêtes (429) : réessayez dans une minute."
-        this is HttpException -> "Serveur : HTTP ${code()} — " + (response()?.errorBody()?.string()?.take(300) ?: message())
-        text.contains("CLEARTEXT", true) -> "HTTP non chiffré refusé par Android : utilisez une adresse https:// (ou l'APK debug pour un serveur local)."
-        has("UnknownHostException") -> "Nom de serveur introuvable (DNS) : vérifiez l'adresse dans Paramètres, ou la connexion Internet du téléphone."
-        has("ConnectException") -> "Connexion refusée : le serveur ne tourne pas, ou n'écoute pas sur le réseau (lancer uvicorn avec --host 0.0.0.0), ou pare-feu."
-        has("SocketTimeoutException") -> "Délai dépassé : serveur injoignable depuis ce réseau (même Wi-Fi que le PC ? pare-feu ?)."
-        has("SSLHandshakeException") || has("SSLPeerUnverifiedException") -> "Erreur HTTPS (certificat) : le serveur doit avoir un certificat valide."
+        this is com.autodiag.pro.data.UserError || this is com.autodiag.pro.engine.ai.AiError -> message!!
+        has("UnknownHostException") -> "Pas d'accès Internet (DNS) : vérifiez la connexion du téléphone."
+        has("ConnectException") || has("SocketTimeoutException") -> "Fournisseur IA injoignable ou trop lent : vérifiez la connexion et réessayez."
+        has("SSLHandshakeException") -> "Erreur HTTPS : la date/heure du téléphone est-elle correcte ? Réseau filtré ?"
         else -> message ?: javaClass.simpleName
     }
 }
 
 @HiltViewModel
-class HomeViewModel @Inject constructor(private val repo: CaseRepository) : ViewModel() {
+class HomeViewModel @Inject constructor(private val repo: CaseRepository, settings: SettingsStore) : ViewModel() {
     val cases: StateFlow<List<CaseEntity>> = repo.observeLocalCases().stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
-    val health = MutableStateFlow<String?>(null)
+    val health: StateFlow<String> = settings.state.map { s ->
+        val p = s.providers()
+        if (p.isEmpty()) "Aucune clé API : analyse par règles uniquement (sans recherche web)" else "IA configurées : " + p.joinToString { it.label }
+    }.stateIn(viewModelScope, SharingStarted.Eagerly, "")
     val error = MutableStateFlow<String?>(null)
-
-    fun checkHealth() = viewModelScope.launch {
-        error.value = null
-        runCatching { repo.health() }
-            .onSuccess { health.value = "Connecté — recherche : " + (it["search_providers"]?.toString() ?: "[]") + " · IA : " + (it["llm_providers"]?.toString() ?: "[]") }
-            .onFailure { health.value = null; error.value = it.readable() }
-    }
 
     fun create(title: String, onCreated: (String) -> Unit) = viewModelScope.launch {
         runCatching { repo.createCase(title) }.onSuccess(onCreated).onFailure { error.value = it.readable() }
@@ -79,6 +68,7 @@ data class CaseUi(
     val offline: Boolean = false,
     val progress: Float? = null,
     val progressMessage: String = "",
+    val importReport: List<String> = emptyList(),
 )
 
 /** État partagé d'un dossier véhicule : copie locale d'abord (consultation hors connexion), puis rafraîchissement réseau. */
@@ -101,7 +91,7 @@ class CaseViewModel @Inject constructor(
                 when (w.state) {
                     WorkInfo.State.RUNNING, WorkInfo.State.ENQUEUED -> _ui.update {
                         it.copy(progress = w.progress.getFloat(AnalysisWorker.KEY_PROGRESS, 0f),
-                            progressMessage = w.progress.getString(AnalysisWorker.KEY_MESSAGE) ?: "En attente du réseau…")
+                            progressMessage = w.progress.getString(AnalysisWorker.KEY_MESSAGE) ?: "En file…")
                     }
                     WorkInfo.State.SUCCEEDED -> { _ui.update { it.copy(progress = null) }; loadLocal() }
                     WorkInfo.State.FAILED -> _ui.update { it.copy(progress = null, error = w.outputData.getString(AnalysisWorker.KEY_MESSAGE) ?: "Analyse échouée") }
@@ -118,18 +108,13 @@ class CaseViewModel @Inject constructor(
     fun load() = viewModelScope.launch {
         _ui.update { it.copy(loading = true, error = null) }
         loadLocal().join()
-        runCatching {
-            repo.refreshCase(caseId)
-            runCatching { repo.fetchAnalysis(caseId) }   // 404 = pas encore d'analyse : normal
-        }.onSuccess {
-            loadLocal().join(); _ui.update { it.copy(loading = false, offline = false) }
-        }.onFailure { e -> _ui.update { it.copy(loading = false, offline = true, error = e.readable()) } }
+        _ui.update { it.copy(loading = false) }
     }
 
     fun upload(uris: List<Uri>, phase: String) = viewModelScope.launch {
         _ui.update { it.copy(loading = true, error = null) }
         runCatching { repo.upload(caseId, uris, ctx.contentResolver, phase) }
-            .onSuccess { loadLocal().join(); _ui.update { it.copy(loading = false) } }
+            .onSuccess { r -> loadLocal().join(); _ui.update { it.copy(loading = false, importReport = r) } }
             .onFailure { e -> _ui.update { it.copy(loading = false, error = e.readable()) } }
     }
 
@@ -149,7 +134,7 @@ class CaseViewModel @Inject constructor(
 
     fun report(version: String, onFile: (File) -> Unit) = viewModelScope.launch {
         _ui.update { it.copy(loading = true, error = null) }
-        runCatching { repo.downloadReport(caseId, version, File(ctx.cacheDir, "reports").apply { mkdirs() }) }
+        runCatching { repo.report(caseId, version, File(ctx.cacheDir, "reports").apply { mkdirs() }) }
             .onSuccess { _ui.update { s -> s.copy(loading = false) }; onFile(it) }
             .onFailure { e -> _ui.update { it.copy(loading = false, error = e.readable()) } }
     }
@@ -205,20 +190,13 @@ class CompareViewModel @Inject constructor(private val repo: CaseRepository, han
 @HiltViewModel
 class SettingsViewModel @Inject constructor(private val store: SettingsStore, private val repo: CaseRepository) : ViewModel() {
     val settings: StateFlow<AppSettings> = store.state
-    val usage = MutableStateFlow<String?>(null)
     val error = MutableStateFlow<String?>(null)
     val test = MutableStateFlow<String?>(null)
     fun save(s: AppSettings) = store.update(s)
 
-    /** Teste réellement l'adresse et le jeton (health ne demande pas de jeton ; usage oui). */
-    fun testConnection() = viewModelScope.launch {
+    /** Teste réellement chaque clé auprès de son fournisseur (liste des modèles, sans coût de génération). */
+    fun testKeys() = viewModelScope.launch {
         test.value = "Test en cours…"; error.value = null
-        runCatching { repo.health(); repo.usage() }
-            .onSuccess { test.value = "✓ Connexion et jeton OK" }
-            .onFailure { test.value = null; error.value = it.readable() }
-    }
-    fun loadUsage() = viewModelScope.launch {
-        runCatching { repo.usage() }.onSuccess { usage.value = "Dépense IA ce mois : ${it["spent_usd_this_month"]} USD / budget ${it["budget_usd"]} USD" }
-            .onFailure { error.value = it.readable() }
+        runCatching { repo.testKeys() }.onSuccess { test.value = it.joinToString("\n") }.onFailure { test.value = null; error.value = it.readable() }
     }
 }

@@ -39,7 +39,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.autodiag.pro.R
-import com.autodiag.pro.data.remote.MeasureIn
+import com.autodiag.pro.data.MeasureIn
 import com.autodiag.pro.ocr.OcrHelper
 import com.autodiag.pro.ui.components.Bullet
 import com.autodiag.pro.ui.components.Chip

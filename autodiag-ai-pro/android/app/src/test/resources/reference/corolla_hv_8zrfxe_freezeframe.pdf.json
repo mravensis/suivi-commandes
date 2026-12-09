@@ -1,0 +1,2373 @@
+{
+"live": 0,
+"ff": [
+153
+],
+"dtcs": [
+"P017200"
+],
+"vehicle": {
+"raw_vehicle_line": "Toyota/Corolla HV/8ZR-FXE",
+"make": "Toyota",
+"model": "Corolla HV",
+"model_period": null,
+"model_year": null,
+"engine_code": "8ZR-FXE",
+"model_code": "ZWE211",
+"region": "Europe/Others",
+"odometer_km": 56436,
+"path": "Manual selection > Corolla HV > Europe/Others > ZWE211 > 8ZR-FXE > Diagnosis > Engine > Trouble codes > DTC records >",
+"sub_model": null,
+"vin_present": true,
+"plate_present": true
+},
+"export_time": "2025-11-19 20:41:23",
+"issues": 0,
+"fingerprint": "3f65326a6cc1aae8",
+"rows": [
+{
+"name": "+BM voltage",
+"value": "14.040",
+"unit": "V",
+"kind": "numeric",
+"num": 14.04,
+"occ": 1,
+"page": 1,
+"family": "alimentation_electrique",
+"fr": "Tension +BM (alimentation permanente calculateur)",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "A/F learning value high (bank 1)",
+"value": "-11.4",
+"unit": "%",
+"kind": "numeric",
+"num": -11.4,
+"occ": 1,
+"page": 1,
+"family": "richesse",
+"fr": "A/F valeur d'apprentissage high (banc 1)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "A/F learning value idle (bank 1)",
+"value": "-21.1",
+"unit": "%",
+"kind": "numeric",
+"num": -21.1,
+"occ": 1,
+"page": 1,
+"family": "richesse",
+"fr": "A/F valeur d'apprentissage ralenti (banc 1)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "A/F learning value low (bank 1)",
+"value": "-14.1",
+"unit": "%",
+"kind": "numeric",
+"num": -14.1,
+"occ": 1,
+"page": 1,
+"family": "richesse",
+"fr": "A/F valeur d'apprentissage low (banc 1)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "A/F learning value mid 1 (bank 1)",
+"value": "-10.2",
+"unit": "%",
+"kind": "numeric",
+"num": -10.2,
+"occ": 1,
+"page": 1,
+"family": "richesse",
+"fr": "A/F valeur d'apprentissage mid 1 (banc 1)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "A/F learning value mid 2 (bank 1)",
+"value": "-11.0",
+"unit": "%",
+"kind": "numeric",
+"num": -11.0,
+"occ": 1,
+"page": 1,
+"family": "richesse",
+"fr": "A/F valeur d'apprentissage mid 2 (banc 1)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "A/F oxygen sensor (bank 1 sensor 1)",
+"value": "1.014",
+"unit": "times",
+"kind": "numeric",
+"num": 1.014,
+"occ": 1,
+"page": 1,
+"family": "richesse",
+"fr": "A/F oxygène capteur (banc 1 capteur 1)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "A/F oxygen sensor current (bank 1 sensor 1)",
+"value": "0.019",
+"unit": "mA",
+"kind": "numeric",
+"num": 0.019,
+"occ": 1,
+"page": 1,
+"family": "richesse",
+"fr": "A/F oxygène capteur courant (banc 1 capteur 1)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "A/F oxygen sensor heater duty ratio (bank 1 sensor 1)",
+"value": "23.4",
+"unit": "%",
+"kind": "numeric",
+"num": 23.4,
+"occ": 1,
+"page": 1,
+"family": "richesse",
+"fr": "A/F oxygène capteur réchauffeur rapport cyclique ratio (banc 1 capteur 1)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "A/F oxygen sensor voltage (bank 1 sensor 1)",
+"value": "3.371",
+"unit": "V",
+"kind": "numeric",
+"num": 3.371,
+"occ": 1,
+"page": 1,
+"family": "richesse",
+"fr": "A/F oxygène capteur tension (banc 1 capteur 1)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Actual engine torque",
+"value": "0",
+"unit": "Nm",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 1,
+"family": "moteur_general",
+"fr": "réel moteur torque",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Actual exhaust gas recirculation (EGR) valve position 1 supported",
+"value": "Unsupport",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 1,
+"family": "egr",
+"fr": "réel recirculation des gaz d'échappement (EGR) vanne position 1 supporté ?",
+"status": "support_flag",
+"reasons": [
+"Indicateur de support d'un autre paramètre (pas une mesure)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Actual exhaust gas recirculation (EGR) valve position 2 supported",
+"value": "Unsupport",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 1,
+"family": "egr",
+"fr": "réel recirculation des gaz d'échappement (EGR) vanne position 2 supporté ?",
+"status": "support_flag",
+"reasons": [
+"Indicateur de support d'un autre paramètre (pas une mesure)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Actuator power supply",
+"value": "On",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 2,
+"family": "alimentation_electrique",
+"fr": "Actuator power supply",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "All cylinders misfire count",
+"value": "6",
+"unit": "",
+"kind": "numeric",
+"num": 6.0,
+"occ": 1,
+"page": 2,
+"family": "allumage",
+"fr": "All cylinders compteur de ratés",
+"status": "counter",
+"reasons": [
+"Compteur",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Ambient temperature",
+"value": "36",
+"unit": "°C",
+"kind": "numeric",
+"num": 36.0,
+"occ": 1,
+"page": 2,
+"family": "moteur_general",
+"fr": "Ambient température",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Atmospheric pressure",
+"value": "101",
+"unit": "Kpa",
+"kind": "numeric",
+"num": 101.0,
+"occ": 1,
+"page": 2,
+"family": "admission",
+"fr": "Pression atmosphérique",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Average engine speed of all cylinder",
+"value": "51199",
+"unit": "rpm",
+"kind": "numeric",
+"num": 51199.0,
+"occ": 1,
+"page": 2,
+"family": "moteur_general",
+"fr": "Régime moyen de tous les cylindres",
+"status": "suspected_sentinel",
+"reasons": [
+"51199 = 0xC7FF : valeur récurrente sur les régimes individuels de cylindres ; donnée probablement non calculée dans ces conditions (borne/valeur par défaut), à confirmer par la documentation ou un test actif"
+]
+},
+{
+"name": "Battery voltage",
+"value": "13.8",
+"unit": "V",
+"kind": "numeric",
+"num": 13.8,
+"occ": 1,
+"page": 2,
+"family": "alimentation_electrique",
+"fr": "Tension batterie",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Battery voltage",
+"value": "13.920",
+"unit": "V",
+"kind": "numeric",
+"num": 13.92,
+"occ": 2,
+"page": 2,
+"family": "alimentation_electrique",
+"fr": "Tension batterie",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Calculate load",
+"value": "27.8",
+"unit": "%",
+"kind": "numeric",
+"num": 27.8,
+"occ": 1,
+"page": 2,
+"family": "admission",
+"fr": "Charge calculée",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Catalyst OT misfire fuel cut",
+"value": "Unavailable",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 2,
+"family": "injection",
+"fr": "catalyseur OT raté d'allumage carburant cut",
+"status": "unavailable",
+"reasons": [
+"Valeur indisponible dans ce rapport",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Catalyst OT misfire fuel cut cylinder 1",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 2,
+"family": "injection",
+"fr": "catalyseur OT raté d'allumage carburant cut cylindre 1",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Catalyst OT misfire fuel cut cylinder 2",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 2,
+"family": "injection",
+"fr": "catalyseur OT raté d'allumage carburant cut cylindre 2",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Catalyst OT misfire fuel cut cylinder 3",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 2,
+"family": "injection",
+"fr": "catalyseur OT raté d'allumage carburant cut cylindre 3",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Catalyst OT misfire fuel cut cylinder 4",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 2,
+"family": "injection",
+"fr": "catalyseur OT raté d'allumage carburant cut cylindre 4",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Catalyst OT misfire fuel cut history",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 2,
+"family": "injection",
+"fr": "catalyseur OT raté d'allumage carburant cut historique",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Catalyst temperature (bank 1 sensor 1)",
+"value": "573.2",
+"unit": "°C",
+"kind": "numeric",
+"num": 573.2,
+"occ": 1,
+"page": 2,
+"family": "echappement",
+"fr": "Température catalyseur (banc 1 capteur 1, estimée)",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Catalyst temperature (bank 1 sensor 2)",
+"value": "367.4",
+"unit": "°C",
+"kind": "numeric",
+"num": 367.4,
+"occ": 1,
+"page": 2,
+"family": "echappement",
+"fr": "Température catalyseur (banc 1 capteur 2, estimée)",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Clogged exhaust gas recirculation (EGR) port imbalance ratio",
+"value": "0.00",
+"unit": "times",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 2,
+"family": "egr",
+"fr": "Clogged recirculation des gaz d'échappement (EGR) port imbalance ratio",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Coolant temperature",
+"value": "73",
+"unit": "°C",
+"kind": "numeric",
+"num": 73.0,
+"occ": 1,
+"page": 2,
+"family": "refroidissement",
+"fr": "Température liquide de refroidissement",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Current fuel type",
+"value": "Gasoline/petrol",
+"unit": "",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 2,
+"family": "identification",
+"fr": "courant carburant type",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 1 idle spark advance control",
+"value": "0.00",
+"unit": "deg(CA)",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 2,
+"family": "allumage",
+"fr": "cylindre 1 ralenti spark advance control",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 1 injection volume",
+"value": "0.058",
+"unit": "ml",
+"kind": "numeric",
+"num": 0.058,
+"occ": 1,
+"page": 2,
+"family": "injection",
+"fr": "cylindre 1 injection volume",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 1 injector (port)",
+"value": "1979",
+"unit": "us",
+"kind": "numeric",
+"num": 1979.0,
+"occ": 1,
+"page": 2,
+"family": "injection",
+"fr": "cylindre 1 injecteur (port)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 1 misfire count",
+"value": "0",
+"unit": "",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 3,
+"family": "allumage",
+"fr": "cylindre 1 compteur de ratés",
+"status": "counter",
+"reasons": [
+"Compteur",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 2 idle spark advance control",
+"value": "0.00",
+"unit": "deg(CA)",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 3,
+"family": "allumage",
+"fr": "cylindre 2 ralenti spark advance control",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 2 misfire count",
+"value": "0",
+"unit": "",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 3,
+"family": "allumage",
+"fr": "cylindre 2 compteur de ratés",
+"status": "counter",
+"reasons": [
+"Compteur",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 3 idle spark advance control",
+"value": "0.00",
+"unit": "deg(CA)",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 3,
+"family": "allumage",
+"fr": "cylindre 3 ralenti spark advance control",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 3 misfire count",
+"value": "0",
+"unit": "",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 3,
+"family": "allumage",
+"fr": "cylindre 3 compteur de ratés",
+"status": "counter",
+"reasons": [
+"Compteur",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 4 idle spark advance control",
+"value": "0.00",
+"unit": "deg(CA)",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 3,
+"family": "allumage",
+"fr": "cylindre 4 ralenti spark advance control",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Cylinder 4 misfire count",
+"value": "0",
+"unit": "",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 3,
+"family": "allumage",
+"fr": "cylindre 4 compteur de ratés",
+"status": "counter",
+"reasons": [
+"Compteur",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Distance from DTC cleared",
+"value": "0",
+"unit": "km",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 3,
+"family": "diagnostic_obd",
+"fr": "Distance depuis effacement des DTC",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée"
+]
+},
+{
+"name": "Distance travelled from last battery cable disconnection",
+"value": "0",
+"unit": "km",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 3,
+"family": "alimentation_electrique",
+"fr": "distance travelled from last battery cable disconnection",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Elapsed time",
+"value": "74330",
+"unit": "ms",
+"kind": "numeric",
+"num": 74330.0,
+"occ": 1,
+"page": 3,
+"family": "moteur_general",
+"fr": "Elapsed temps",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Electric water pump speed",
+"value": "1850",
+"unit": "rpm",
+"kind": "numeric",
+"num": 1850.0,
+"occ": 1,
+"page": 3,
+"family": "refroidissement",
+"fr": "Electric water pump vitesse",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Electric water pump target speed",
+"value": "1800",
+"unit": "rpm",
+"kind": "numeric",
+"num": 1800.0,
+"occ": 1,
+"page": 3,
+"family": "refroidissement",
+"fr": "Electric water pump consigne vitesse",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine cooling fan",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 3,
+"family": "refroidissement",
+"fr": "moteur cooling fan",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine driving time",
+"value": "67",
+"unit": "s",
+"kind": "numeric",
+"num": 67.0,
+"occ": 1,
+"page": 3,
+"family": "moteur_general",
+"fr": "moteur driving temps",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine independent",
+"value": "Operate",
+"unit": "",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 3,
+"family": "hybride_electrique",
+"fr": "moteur independent",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine independent control",
+"value": "Not operated",
+"unit": "",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 3,
+"family": "hybride_electrique",
+"fr": "moteur independent control",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine run time",
+"value": "71",
+"unit": "s",
+"kind": "numeric",
+"num": 71.0,
+"occ": 1,
+"page": 3,
+"family": "moteur_general",
+"fr": "Temps de fonctionnement moteur",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Engine speed",
+"value": "985",
+"unit": "rpm",
+"kind": "numeric",
+"num": 985.0,
+"occ": 1,
+"page": 3,
+"family": "moteur_general",
+"fr": "Régime moteur",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Engine speed cylinder 1",
+"value": "51199",
+"unit": "rpm",
+"kind": "numeric",
+"num": 51199.0,
+"occ": 1,
+"page": 3,
+"family": "moteur_general",
+"fr": "régime moteur cylindre 1",
+"status": "suspected_sentinel",
+"reasons": [
+"51199 = 0xC7FF : valeur récurrente sur les régimes individuels de cylindres ; donnée probablement non calculée dans ces conditions (borne/valeur par défaut), à confirmer par la documentation ou un test actif",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine speed cylinder 2",
+"value": "51199",
+"unit": "rpm",
+"kind": "numeric",
+"num": 51199.0,
+"occ": 1,
+"page": 3,
+"family": "moteur_general",
+"fr": "régime moteur cylindre 2",
+"status": "suspected_sentinel",
+"reasons": [
+"51199 = 0xC7FF : valeur récurrente sur les régimes individuels de cylindres ; donnée probablement non calculée dans ces conditions (borne/valeur par défaut), à confirmer par la documentation ou un test actif",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine speed cylinder 3",
+"value": "51199",
+"unit": "rpm",
+"kind": "numeric",
+"num": 51199.0,
+"occ": 1,
+"page": 3,
+"family": "moteur_general",
+"fr": "régime moteur cylindre 3",
+"status": "suspected_sentinel",
+"reasons": [
+"51199 = 0xC7FF : valeur récurrente sur les régimes individuels de cylindres ; donnée probablement non calculée dans ces conditions (borne/valeur par défaut), à confirmer par la documentation ou un test actif",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine speed cylinder 4",
+"value": "51199",
+"unit": "rpm",
+"kind": "numeric",
+"num": 51199.0,
+"occ": 1,
+"page": 3,
+"family": "moteur_general",
+"fr": "régime moteur cylindre 4",
+"status": "suspected_sentinel",
+"reasons": [
+"51199 = 0xC7FF : valeur récurrente sur les régimes individuels de cylindres ; donnée probablement non calculée dans ces conditions (borne/valeur par défaut), à confirmer par la documentation ou un test actif",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine stall control fuel feedback(F/B) flow",
+"value": "-1024.00",
+"unit": "Nm",
+"kind": "numeric",
+"num": -1024.0,
+"occ": 1,
+"page": 4,
+"family": "injection",
+"fr": "moteur stall control carburant rétroaction(F/B) flow",
+"status": "suspected_sentinel",
+"reasons": [
+"-1024 : borne basse d'échelle probable (puissance de 2), valeur vraisemblablement non calculée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Engine start hesitation",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "moteur_general",
+"fr": "moteur start hesitation",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Evaporative emission (EVAP) (purge) vacuum switching valve (VSV)",
+"value": "0.0",
+"unit": "%",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 4,
+"family": "evap",
+"fr": "Evaporative emission (EVAP) (purge) vacuum switching vanne (VSV)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Evaporative emission (EVAP) vapor pressure (wide)",
+"value": "-2.404",
+"unit": "Kpa",
+"kind": "numeric",
+"num": -2.404,
+"occ": 1,
+"page": 4,
+"family": "evap",
+"fr": "Evaporative emission (EVAP) vapeur pression (wide)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Exhaust gas recirculation (EGR) step position",
+"value": "0",
+"unit": "Step",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 4,
+"family": "egr",
+"fr": "recirculation des gaz d'échappement (EGR) step position",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "F/C for engine stop request",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "injection",
+"fr": "F/C for moteur stop request",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Fuel filler opener",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "evap",
+"fr": "carburant filler opener",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Fuel level",
+"value": "Not empty",
+"unit": "",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "injection",
+"fr": "carburant level",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Fuel lid sensor switch",
+"value": "Close",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "evap",
+"fr": "carburant lid capteur contacteur",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Fuel lid switch",
+"value": "Close",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "evap",
+"fr": "carburant lid contacteur",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Fuel pump/speed status",
+"value": "On",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "injection",
+"fr": "carburant pump/vitesse état",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Fuel system status (bank 1)",
+"value": "Closed loop",
+"unit": "",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "richesse",
+"fr": "carburant system état (banc 1)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Fuel system status (bank 2)",
+"value": "Unused",
+"unit": "",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "richesse",
+"fr": "carburant system état (banc 2)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Fuel vapor-containment valve",
+"value": "Close",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "evap",
+"fr": "carburant vapeur-containment vanne",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "HV target engine speed",
+"value": "975",
+"unit": "rpm",
+"kind": "numeric",
+"num": 975.0,
+"occ": 1,
+"page": 4,
+"family": "hybride_electrique",
+"fr": "HV consigne régime moteur",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Idle speed control (ISC) learning",
+"value": "Incomplete",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 4,
+"family": "admission",
+"fr": "ralenti vitesse control (ISC) apprentissage",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Idle speed control (ISC) learning value",
+"value": "10.84",
+"unit": "Nm",
+"kind": "numeric",
+"num": 10.84,
+"occ": 1,
+"page": 4,
+"family": "admission",
+"fr": "ralenti vitesse control (ISC) valeur d'apprentissage",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Ignition off elapsed time",
+"value": "0",
+"unit": "min",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 4,
+"family": "moteur_general",
+"fr": "Ignition off elapsed temps",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Ignition on coolant temperature",
+"value": "52.5",
+"unit": "°C",
+"kind": "numeric",
+"num": 52.5,
+"occ": 1,
+"page": 4,
+"family": "refroidissement",
+"fr": "Ignition on coolant température",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Ignition on intake air temperature (IAT)",
+"value": "43.7",
+"unit": "°C",
+"kind": "numeric",
+"num": 43.7,
+"occ": 1,
+"page": 4,
+"family": "admission",
+"fr": "Ignition on admission air température (IAT)",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Ignition timing for cylinder 1",
+"value": "9.5",
+"unit": "deg",
+"kind": "numeric",
+"num": 9.5,
+"occ": 1,
+"page": 4,
+"family": "allumage",
+"fr": "Ignition calage for cylindre 1",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Ignition trigger count",
+"value": "188",
+"unit": "",
+"kind": "numeric",
+"num": 188.0,
+"occ": 1,
+"page": 4,
+"family": "allumage",
+"fr": "Ignition trigger compteur",
+"status": "counter",
+"reasons": [
+"Compteur",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Initial engine coolant temperature",
+"value": "52.5",
+"unit": "°C",
+"kind": "numeric",
+"num": 52.5,
+"occ": 1,
+"page": 5,
+"family": "refroidissement",
+"fr": "Initial moteur coolant température",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Initial engine intake air temperature (IAT)",
+"value": "44.3",
+"unit": "°C",
+"kind": "numeric",
+"num": 44.3,
+"occ": 1,
+"page": 5,
+"family": "admission",
+"fr": "Initial moteur admission air température (IAT)",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Injection volume",
+"value": "0.0",
+"unit": "%",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 5,
+"family": "injection",
+"fr": "injection volume",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Intake air temperature (IAT)",
+"value": "36",
+"unit": "°C",
+"kind": "numeric",
+"num": 36.0,
+"occ": 1,
+"page": 5,
+"family": "admission",
+"fr": "admission air température (IAT)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Intake manifold absolute pressure (MAP) supported",
+"value": "Support",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 5,
+"family": "admission",
+"fr": "admission manifold absolute pression (MAP) supporté ?",
+"status": "support_flag",
+"reasons": [
+"Indicateur de support d'un autre paramètre (pas une mesure)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Intake variable valve timing (VVT) change angle (bank 1)",
+"value": "9.4",
+"unit": "°FR",
+"kind": "numeric",
+"num": 9.4,
+"occ": 1,
+"page": 5,
+"family": "distribution",
+"fr": "admission calage variable des soupapes (VVT) change angle (banc 1)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Intake variable valve timing (VVT) hold learn value (bank 1)",
+"value": "48.7",
+"unit": "%",
+"kind": "numeric",
+"num": 48.7,
+"occ": 1,
+"page": 5,
+"family": "distribution",
+"fr": "admission calage variable des soupapes (VVT) hold valeur d'apprentissage (banc 1)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Intake variable valve timing (VVT) oil control valve(OCV) control duty ratio (bank 1)",
+"value": "39.2",
+"unit": "%",
+"kind": "numeric",
+"num": 39.2,
+"occ": 1,
+"page": 5,
+"family": "distribution",
+"fr": "admission calage variable des soupapes (VVT) huile control vanne(OCV) control rapport cyclique ratio (banc 1)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Intake variable valve timing (VVT) target angle (bank 1)",
+"value": "10.0",
+"unit": "°FR",
+"kind": "numeric",
+"num": 10.0,
+"occ": 1,
+"page": 5,
+"family": "distribution",
+"fr": "admission calage variable des soupapes (VVT) consigne angle (banc 1)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Judge time engine ignition",
+"value": "0.0",
+"unit": "s",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 5,
+"family": "moteur_general",
+"fr": "Judge temps moteur ignition",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Judge time engine output",
+"value": "0.0",
+"unit": "s",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 5,
+"family": "moteur_general",
+"fr": "Judge temps moteur output",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Key cycle",
+"value": "7905",
+"unit": "trip",
+"kind": "numeric",
+"num": 7905.0,
+"occ": 1,
+"page": 5,
+"family": "diagnostic_obd",
+"fr": "Key cycle",
+"status": "counter",
+"reasons": [
+"Compteur",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Knock correct learn value",
+"value": "14.1",
+"unit": "deg(CA)",
+"kind": "numeric",
+"num": 14.1,
+"occ": 1,
+"page": 5,
+"family": "allumage",
+"fr": "Knock correct valeur d'apprentissage",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Knock feedback value",
+"value": "-3.0",
+"unit": "deg(CA)",
+"kind": "numeric",
+"num": -3.0,
+"occ": 1,
+"page": 5,
+"family": "allumage",
+"fr": "Knock rétroaction value",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Long fuel trim(FT) (bank 1 sensor 1)",
+"value": "-21.875",
+"unit": "%",
+"kind": "numeric",
+"num": -21.875,
+"occ": 1,
+"page": 5,
+"family": "richesse",
+"fr": "Correction de richesse long terme (LTFT) banc 1 sonde 1",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)"
+]
+},
+{
+"name": "Long fuel trim(FT) (bank 1 sensor 2)",
+"value": "-0.782",
+"unit": "%",
+"kind": "numeric",
+"num": -0.782,
+"occ": 1,
+"page": 5,
+"family": "richesse",
+"fr": "Correction de richesse long terme (LTFT) banc 1 sonde 2",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)"
+]
+},
+{
+"name": "Low revolution control",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 5,
+"family": "moteur_general",
+"fr": "Low revolution control",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Low revolution for engine start",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 5,
+"family": "moteur_general",
+"fr": "Low revolution for moteur start",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Mass air flow (MAF) circuit",
+"value": "Normal",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 5,
+"family": "admission",
+"fr": "Mass air flow (MAF) circuit",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Mass air flow (MAF) sensor",
+"value": "3.06",
+"unit": "Gm/s",
+"kind": "numeric",
+"num": 3.06,
+"occ": 1,
+"page": 5,
+"family": "admission",
+"fr": "Mass air flow (MAF) capteur",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "MIL on run distance",
+"value": "0",
+"unit": "km",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 5,
+"family": "diagnostic_obd",
+"fr": "MIL on run distance",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Misfire load",
+"value": "0",
+"unit": "%",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 5,
+"family": "allumage",
+"fr": "raté d'allumage load",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Misfire margin",
+"value": "67",
+"unit": "%",
+"kind": "numeric",
+"num": 67.0,
+"occ": 1,
+"page": 6,
+"family": "allumage",
+"fr": "raté d'allumage margin",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Misfire rpm",
+"value": "0",
+"unit": "rpm",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 6,
+"family": "allumage",
+"fr": "raté d'allumage rpm",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Open side fault",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "autres",
+"fr": "Open side fault",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Oxygen sensor heater (bank 1 sensor 2)",
+"value": "Inactive",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "richesse",
+"fr": "oxygène capteur réchauffeur (banc 1 capteur 2)",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Oxygen sensor heater current value (bank 1 sensor 2)",
+"value": "0.000",
+"unit": "A",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 6,
+"family": "richesse",
+"fr": "oxygène capteur réchauffeur courant value (banc 1 capteur 2)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Oxygen sensor impedance (bank 1 sensor 2)",
+"value": "21247.67",
+"unit": "Ohm",
+"kind": "numeric",
+"num": 21247.67,
+"occ": 1,
+"page": 6,
+"family": "richesse",
+"fr": "Impédance sonde à oxygène aval (banc 1 sonde 2)",
+"status": "suspected_sentinel",
+"reasons": [
+"Impédance ≈ 21247.7 Ω observée à l'identique sur plusieurs véhicules différents : valeur probablement non mesurée (calcul seulement dans des conditions précises)"
+]
+},
+{
+"name": "Oxygen sensor voltage (bank 1 sensor 2)",
+"value": "0.000",
+"unit": "V",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 6,
+"family": "richesse",
+"fr": "oxygène capteur tension (banc 1 capteur 2)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Racing operation",
+"value": "Not operated",
+"unit": "",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "moteur_general",
+"fr": "Racing operation",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Request engine run time",
+"value": "7.0",
+"unit": "s",
+"kind": "numeric",
+"num": 7.0,
+"occ": 1,
+"page": 6,
+"family": "moteur_general",
+"fr": "Request moteur run temps",
+"status": "active_test_dependent",
+"reasons": [
+"Valeur dépendante d'un test actif / d'un mode de contrôle",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Request warm-up",
+"value": "Request",
+"unit": "",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "moteur_general",
+"fr": "Request warm-up",
+"status": "active_test_dependent",
+"reasons": [
+"Valeur dépendante d'un test actif / d'un mode de contrôle",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Requested engine torque",
+"value": "0.00",
+"unit": "Kw",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 6,
+"family": "moteur_general",
+"fr": "Requested moteur torque",
+"status": "active_test_dependent",
+"reasons": [
+"Valeur dépendante d'un test actif / d'un mode de contrôle",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Running time from MIL on",
+"value": "0",
+"unit": "min",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 6,
+"family": "diagnostic_obd",
+"fr": "Running temps from MIL on",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Short ft bank 1 sensor 1",
+"value": "-11.719",
+"unit": "%",
+"kind": "numeric",
+"num": -11.719,
+"occ": 1,
+"page": 6,
+"family": "richesse",
+"fr": "Correction de richesse court terme (STFT) banc 1 sonde 1",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Short ft bank 1 sensor 2",
+"value": "0.000",
+"unit": "%",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 6,
+"family": "richesse",
+"fr": "Correction de richesse court terme (STFT) banc 1 sonde 2",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Soak IC current timer value",
+"value": "75.000",
+"unit": "s",
+"kind": "numeric",
+"num": 75.0,
+"occ": 1,
+"page": 6,
+"family": "alimentation_electrique",
+"fr": "Soak IC courant timer value",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Soak IC first start time",
+"value": "Unknown",
+"unit": "min",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "alimentation_electrique",
+"fr": "Soak IC first start temps",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Soak timer start history",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "alimentation_electrique",
+"fr": "Soak timer start historique",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "System guard",
+"value": "On",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "autres",
+"fr": "System guard",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Target air/fuel ratio",
+"value": "1.000",
+"unit": "times",
+"kind": "numeric",
+"num": 1.0,
+"occ": 1,
+"page": 6,
+"family": "richesse",
+"fr": "consigne air/carburant ratio",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Target exhaust gas recirculation (EGR) valve position 1 supported",
+"value": "Support",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "egr",
+"fr": "consigne recirculation des gaz d'échappement (EGR) vanne position 1 supporté ?",
+"status": "support_flag",
+"reasons": [
+"Indicateur de support d'un autre paramètre (pas une mesure)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Target exhaust gas recirculation (EGR) valve position 2 supported",
+"value": "Unsupport",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "egr",
+"fr": "consigne recirculation des gaz d'échappement (EGR) vanne position 2 supporté ?",
+"status": "support_flag",
+"reasons": [
+"Indicateur de support d'un autre paramètre (pas une mesure)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "TC terminal",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 6,
+"family": "diagnostic_obd",
+"fr": "TC terminal",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle air flow learn value (area 1)",
+"value": "0.98",
+"unit": "times",
+"kind": "numeric",
+"num": 0.98,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon air flow valeur d'apprentissage (area 1)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle air flow learn value (area 2)",
+"value": "0.66",
+"unit": "times",
+"kind": "numeric",
+"num": 0.66,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon air flow valeur d'apprentissage (area 2)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle air flow learn value (area 3)",
+"value": "0.77",
+"unit": "times",
+"kind": "numeric",
+"num": 0.77,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon air flow valeur d'apprentissage (area 3)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle air flow learn value (atmosphere pressure offset value)",
+"value": "0.99",
+"unit": "times",
+"kind": "numeric",
+"num": 0.99,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon air flow valeur d'apprentissage (atmosphere pression offset value)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle air flow learn value (calculated value)",
+"value": "0.68",
+"unit": "times",
+"kind": "numeric",
+"num": 0.68,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon air flow valeur d'apprentissage (calculated value)",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle motor current",
+"value": "0.3",
+"unit": "A",
+"kind": "numeric",
+"num": 0.3,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon motor courant",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle motor duty ratio",
+"value": "16.4",
+"unit": "%",
+"kind": "numeric",
+"num": 16.4,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon motor rapport cyclique ratio",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle motor duty ratio (close)",
+"value": "6",
+"unit": "%",
+"kind": "numeric",
+"num": 6.0,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon motor rapport cyclique ratio (close)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle motor duty ratio (open)",
+"value": "0",
+"unit": "%",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon motor rapport cyclique ratio (open)",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle position command",
+"value": "0.839",
+"unit": "V",
+"kind": "numeric",
+"num": 0.839,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon position command",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle position sensor 1 voltage",
+"value": "0.839",
+"unit": "V",
+"kind": "numeric",
+"num": 0.839,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon position capteur 1 tension",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle position sensor 1 voltage %",
+"value": "16.4",
+"unit": "%",
+"kind": "numeric",
+"num": 16.4,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon position capteur 1 tension %",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle position sensor 2 voltage",
+"value": "2.402",
+"unit": "V",
+"kind": "numeric",
+"num": 2.402,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon position capteur 2 tension",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle position sensor 2 voltage %",
+"value": "48.2",
+"unit": "%",
+"kind": "numeric",
+"num": 48.2,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon position capteur 2 tension %",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle position sensor fully closed learn value",
+"value": "0.625",
+"unit": "V",
+"kind": "numeric",
+"num": 0.625,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon position capteur fully closed valeur d'apprentissage",
+"status": "learned_value",
+"reasons": [
+"Valeur d'apprentissage/adaptation (cumul dans le temps, pas une mesure instantanée)",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle position sensor open position 1",
+"value": "0.898",
+"unit": "V",
+"kind": "numeric",
+"num": 0.898,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon position capteur open position 1",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle position sensor open position 2",
+"value": "1.992",
+"unit": "V",
+"kind": "numeric",
+"num": 1.992,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon position capteur open position 2",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle request position",
+"value": "0.839",
+"unit": "V",
+"kind": "numeric",
+"num": 0.839,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon request position",
+"status": "active_test_dependent",
+"reasons": [
+"Valeur dépendante d'un test actif / d'un mode de contrôle",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Throttle sensor position",
+"value": "0.0",
+"unit": "%",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 7,
+"family": "admission",
+"fr": "papillon capteur position",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Time after DTC cleared",
+"value": "90",
+"unit": "min",
+"kind": "numeric",
+"num": 90.0,
+"occ": 1,
+"page": 7,
+"family": "diagnostic_obd",
+"fr": "Temps depuis effacement des DTC",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée"
+]
+},
+{
+"name": "Total distance traveled",
+"value": "56264",
+"unit": "",
+"kind": "numeric",
+"num": 56264.0,
+"occ": 1,
+"page": 7,
+"family": "moteur_general",
+"fr": "Total distance traveled",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Total distance traveled - unit",
+"value": "km",
+"unit": "",
+"kind": "text",
+"num": null,
+"occ": 1,
+"page": 7,
+"family": "moteur_general",
+"fr": "Total distance traveled - unit",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Total fuel trim(FT) (bank 1)",
+"value": "-0.352",
+"unit": "times",
+"kind": "numeric",
+"num": -0.352,
+"occ": 1,
+"page": 8,
+"family": "richesse",
+"fr": "Correction de richesse totale banc 1",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Vacuum pump",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 8,
+"family": "evap",
+"fr": "Vacuum pump",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Vacuum switching valve (VSV) for vent valve",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 8,
+"family": "evap",
+"fr": "Vacuum switching vanne (VSV) for vent vanne",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Vapor pressure fuel tank sensor",
+"value": "-2.404",
+"unit": "Kpa",
+"kind": "numeric",
+"num": -2.404,
+"occ": 1,
+"page": 8,
+"family": "evap",
+"fr": "vapeur pression carburant tank capteur",
+"status": "valid",
+"reasons": [
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Variable valve timing (VVT) advance failure",
+"value": "Off",
+"unit": "",
+"kind": "state",
+"num": null,
+"occ": 1,
+"page": 8,
+"family": "distribution",
+"fr": "calage variable des soupapes (VVT) advance failure",
+"status": "state",
+"reasons": [
+"État logique : à interpréter selon les conditions, pas une anomalie en soi",
+"Traduction automatique par glossaire (à relire)"
+]
+},
+{
+"name": "Vehicle load",
+"value": "16.8",
+"unit": "%",
+"kind": "numeric",
+"num": 16.8,
+"occ": 1,
+"page": 8,
+"family": "admission",
+"fr": "Charge véhicule (absolue)",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Vehicle speed",
+"value": "0",
+"unit": "km/h",
+"kind": "numeric",
+"num": 0.0,
+"occ": 1,
+"page": 8,
+"family": "moteur_general",
+"fr": "Vitesse véhicule",
+"status": "valid",
+"reasons": []
+},
+{
+"name": "Warm-up cycle cleared DTC",
+"value": "2",
+"unit": "times",
+"kind": "numeric",
+"num": 2.0,
+"occ": 1,
+"page": 8,
+"family": "diagnostic_obd",
+"fr": "Cycles de chauffe depuis effacement des DTC",
+"status": "historical",
+"reasons": [
+"Valeur historique / mémorisée"
+]
+}
+]
+}

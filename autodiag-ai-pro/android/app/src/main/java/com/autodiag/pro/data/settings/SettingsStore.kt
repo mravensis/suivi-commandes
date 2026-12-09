@@ -4,22 +4,43 @@ import android.content.Context
 import android.content.SharedPreferences
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import com.autodiag.pro.BuildConfig
+import com.autodiag.pro.engine.ai.AiProvider
+import com.autodiag.pro.engine.ai.ClaudeProvider
+import com.autodiag.pro.engine.ai.GeminiProvider
+import com.autodiag.pro.engine.ai.OpenAiProvider
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import javax.inject.Inject
 import javax.inject.Singleton
 
-/** Paramètres de l'appareil. Le jeton d'accès au backend est chiffré (Android Keystore).
- *  Aucune clé de fournisseur IA n'est jamais stockée dans l'application. */
+/**
+ * Paramètres de l'appareil. Les clés API (Claude, OpenAI, Gemini) sont saisies par l'utilisateur et
+ * stockées CHIFFRÉES (Android Keystore, AES-256-GCM). Aucune clé n'est jamais incluse dans l'APK.
+ */
 data class AppSettings(
-    val backendUrl: String,
-    val token: String,
-    val theme: String,          // system | dark | light
-    val language: String,       // fr | en | ar
-    val defaultMode: String,    // rapide | approfondi | expertise_max
-)
+    val claudeKey: String = "",
+    val openaiKey: String = "",
+    val geminiKey: String = "",
+    val claudeModel: String = DEFAULT_CLAUDE,
+    val openaiModel: String = DEFAULT_OPENAI,
+    val geminiModel: String = DEFAULT_GEMINI,
+    val judge: String = "claude",           // IA qui rédige la conclusion croisée
+    val theme: String = "dark",              // system | dark | light
+    val language: String = "fr",             // fr | en | ar
+    val defaultMode: String = "approfondi",  // rapide | approfondi | expertise_max
+) {
+    companion object {
+        const val DEFAULT_CLAUDE = "claude-opus-5-5"
+        const val DEFAULT_OPENAI = "gpt-5"
+        const val DEFAULT_GEMINI = "gemini-2.5-pro"
+    }
+    fun providers(): List<AiProvider> = buildList {
+        if (claudeKey.isNotBlank()) add(ClaudeProvider(claudeKey.trim(), claudeModel.trim().ifEmpty { DEFAULT_CLAUDE }))
+        if (openaiKey.isNotBlank()) add(OpenAiProvider(openaiKey.trim(), openaiModel.trim().ifEmpty { DEFAULT_OPENAI }))
+        if (geminiKey.isNotBlank()) add(GeminiProvider(geminiKey.trim(), geminiModel.trim().ifEmpty { DEFAULT_GEMINI }))
+    }
+}
 
 @Singleton
 class SettingsStore @Inject constructor(@ApplicationContext private val ctx: Context) {
@@ -32,35 +53,27 @@ class SettingsStore @Inject constructor(@ApplicationContext private val ctx: Con
     private val _state = MutableStateFlow(read())
     val state: StateFlow<AppSettings> = _state
 
+    private fun s(k: String, d: String) = prefs.getString(k, d) ?: d
     private fun read() = AppSettings(
-        backendUrl = prefs.getString("backend_url", BuildConfig.DEFAULT_BACKEND_URL)!!,
-        token = prefs.getString("token", "")!!,
-        theme = prefs.getString("theme", "dark")!!,
-        language = prefs.getString("language", "fr")!!,
-        defaultMode = prefs.getString("mode", "approfondi")!!,
+        claudeKey = s("key_claude", ""), openaiKey = s("key_openai", ""), geminiKey = s("key_gemini", ""),
+        claudeModel = s("model_claude", AppSettings.DEFAULT_CLAUDE), openaiModel = s("model_openai", AppSettings.DEFAULT_OPENAI),
+        geminiModel = s("model_gemini", AppSettings.DEFAULT_GEMINI), judge = s("judge", "claude"),
+        theme = s("theme", "dark"), language = s("language", "fr"), defaultMode = s("mode", "approfondi"),
     )
 
-    fun update(s: AppSettings) {
-        val url = normalizeUrl(s.backendUrl)
-        prefs.edit().putString("backend_url", url).putString("token", s.token.trim())
-            .putString("theme", s.theme).putString("language", s.language).putString("mode", s.defaultMode).apply()
+    fun update(n: AppSettings) {
+        prefs.edit()
+            .putString("key_claude", n.claudeKey.trim()).putString("key_openai", n.openaiKey.trim()).putString("key_gemini", n.geminiKey.trim())
+            .putString("model_claude", n.claudeModel.trim()).putString("model_openai", n.openaiModel.trim()).putString("model_gemini", n.geminiModel.trim())
+            .putString("judge", n.judge).putString("theme", n.theme).putString("language", n.language).putString("mode", n.defaultMode)
+            .remove("backend_url").remove("token")   // anciens réglages serveur
+            .apply()
         // Langue d'interface aussi en préférences simples (lue avant l'injection, dans attachBaseContext).
-        ctx.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).edit().putString("lang", s.language).apply()
+        ctx.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).edit().putString("lang", n.language).apply()
         _state.value = read()
     }
 
     companion object {
-        /** « 192.168.1.20:8000 » → « http://192.168.1.20:8000/ » ; « mon-serveur.fr » → « https://mon-serveur.fr/ ». */
-        fun normalizeUrl(raw: String): String {
-            var u = raw.trim()
-            if (u.isEmpty()) return ""
-            if (!u.startsWith("http://", true) && !u.startsWith("https://", true)) {
-                val host = u.substringBefore('/').substringBefore(':')
-                val local = host == "localhost" || Regex("""^\d{1,3}(\.\d{1,3}){3}$""").matches(host)
-                u = (if (local) "http://" else "https://") + u
-            }
-            return if (u.endsWith("/")) u else "$u/"
-        }
         const val UI_PREFS = "ui_prefs"
         fun uiLanguage(ctx: Context): String = ctx.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).getString("lang", "fr") ?: "fr"
     }

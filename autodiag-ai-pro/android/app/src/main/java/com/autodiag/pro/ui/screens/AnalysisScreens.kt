@@ -125,10 +125,16 @@ fun DashboardScreen(vm: CaseViewModel, go: (CaseSection) -> Unit) {
         item {
             SectionCard("État de l'analyse") {
                 KeyValue("Mode", a.str("mode") ?: "—")
-                KeyValue("IA", if (a.str("ai_status") == "ok") "Agents IA exécutés" else "Indisponible — analyses déterministes seulement")
-                KeyValue("Coût estimé", "${a.num("cost_usd") ?: 0.0} USD")
+                KeyValue("IA", when (a.str("ai_status")) { "ok" -> "Toutes les IA configurées ont répondu"; "partial" -> "Réponse partielle (voir avertissements)"
+                    else -> "Aucune IA disponible — analyses déterministes seulement" })
+                listOf("claude", "openai", "gemini").forEach { id ->
+                    val ag = a.obj("agents")?.obj(id) ?: return@forEach
+                    KeyValue(ag.str("provider") ?: id, if (ag.str("error") != null) "Échec : ${ag.str("error")}" else "${ag.objs("hypotheses").size} hypothèse(s) · modèle ${ag.str("model")}")
+                }
+                a.obj("tokens")?.forEach { (k, v) -> (v as? JsonObject)?.let { KeyValue("Jetons $k", "entrée ${it.num("input")?.toLong()} · sortie ${it.num("output")?.toLong()}") } }
                 val syn = a.obj("agents")?.obj("synthesis")
-                if (syn != null) KeyValue("Synthèse", if (syn.str("origin") == "deterministic") "Déterministe (sans IA)" else "Agent de synthèse IA")
+                if (syn != null) KeyValue("Conclusion", if (syn.str("origin") == "deterministic") "Déterministe (sans IA)" else "Croisée, rédigée par ${syn.str("judge")}")
+                a.strs("warnings").take(12).forEach { Bullet(it, Brand.Attention) }
             }
         }
         item {
@@ -347,11 +353,6 @@ fun SystemsMapScreen(vm: CaseViewModel) {
                 }
             }
         }
-        a.obj("agents")?.obj("correlation")?.let { c ->
-            item { SectionCard("Corrélation (agent IA)") {
-                c.objs("items").forEach { KeyValue(it.str("dtc_or_finding_ref") ?: "", it.str("classification") ?: "", note = it.str("rationale")) }
-            } }
-        }
     }
 }
 
@@ -372,8 +373,35 @@ fun CausesScreen(vm: CaseViewModel) {
                 if (h.strs("discriminating_tests").isNotEmpty()) { Text("Tests discriminants", style = MaterialTheme.typography.titleSmall); h.strs("discriminating_tests").forEach { Bullet(it) } }
             }
         }
-        listOf("mechanical" to "Agent mécanique", "electrical" to "Agent électrique / électronique").forEach { (k, label) ->
+        a.obj("agents")?.obj("synthesis")?.takeIf { it.str("origin") == "cross_ai" }?.let { syn ->
+            item { SectionCard("Conclusion croisée des IA", subtitle = "Rédigée par ${syn.str("judge")} à partir des analyses de ${syn.strs("providers_used").joinToString()}") {
+                val cons = syn.objs("consensus")
+                if (cons.isEmpty()) EmptyState("Aucun point de consensus.")
+                cons.forEach { c ->
+                    Text(c.str("hypothesis") ?: "", fontWeight = FontWeight.Medium)
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        Chip("Confiance : " + (CONFIDENCE_FR[c.str("confidence")] ?: c.str("confidence")), confidenceColor(c.str("confidence")))
+                        Chip(c.strs("providers").joinToString(" + "), Brand.Electric)
+                    }
+                    c.str("note")?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
+                    Spacer(Modifier.height(6.dp))
+                }
+                if (syn.strs("shared_sources").isNotEmpty()) Bullet("${syn.strs("shared_sources").size} page(s) consultée(s) par plusieurs IA : leur accord n'est pas une preuve indépendante.", Brand.Attention)
+            } }
+            if (syn.objs("divergences").isNotEmpty()) item { SectionCard("Divergences entre IA", subtitle = "Le test indiqué permet de trancher") {
+                syn.objs("divergences").forEach { d ->
+                    Text(d.str("topic") ?: "", fontWeight = FontWeight.Medium)
+                    d.obj("positions")?.forEach { (k, v) -> v.display().takeIf { it != "—" && it.isNotBlank() }?.let { KeyValue(k, it) } }
+                    d.str("deciding_test")?.let { Bullet("Test décisif : $it", Brand.Cyan) }
+                    Spacer(Modifier.height(6.dp))
+                }
+            } }
+        }
+        listOf("claude", "openai", "gemini").forEach { k ->
             val out = a.obj("agents")?.obj(k) ?: return@forEach
+            val label = "${out.str("provider") ?: k} (${out.str("model") ?: ""})"
+            out.str("error")?.let { e -> item { SectionCard(label) { ErrorBanner("Échec : $e — aucune réponse simulée.") } } }
+            out.str("raw_text")?.let { t -> item { SectionCard(label, subtitle = "Réponse non structurée (affichée telle quelle, non exploitée)") { Text(t.take(4000), style = MaterialTheme.typography.bodySmall) } } }
             items(out.objs("hypotheses")) { h ->
                 SectionCard(h.str("title") ?: "", subtitle = "$label · ${h.str("category")} · rôle ${h.str("role")}") {
                     Chip("Confiance : " + (CONFIDENCE_FR[h.str("confidence")] ?: h.str("confidence")), confidenceColor(h.str("confidence")))
@@ -386,6 +414,7 @@ fun CausesScreen(vm: CaseViewModel) {
         }
         a.obj("agents")?.obj("counter")?.let { c ->
             item { SectionCard("Contre-expertise") {
+                Text("Par ${c.str("provider")}", style = MaterialTheme.typography.labelSmall)
                 c.objs("challenges").forEach { ch -> KeyValue(ch.str("hypothesis_title") ?: "", ch.str("verdict") ?: "", note = ch.strs("objections").joinToString(" · ")) }
             } }
         }
@@ -399,10 +428,13 @@ fun SolutionsScreen(vm: CaseViewModel) {
     val s = ui.analysis?.obj("agents")?.obj("synthesis") ?: return NoAnalysis(vm)
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         item { CaseStatus(vm) }
-        item { SectionCard("Synthèse technique", subtitle = if (s.str("origin") == "deterministic") "Produite sans IA (règles déterministes)" else "Agent de synthèse") {
+        item { SectionCard("Synthèse technique", subtitle = if (s.str("origin") == "deterministic") "Produite sans IA (règles déterministes)" else "Conclusion croisée — ${s.str("judge")}") {
             Text(s.str("technical_summary") ?: "")
         } }
         item { SectionCard("Hypothèses classées") { s.strs("ranked_hypotheses").forEachIndexed { i, h -> Text("${i + 1}. $h") } } }
+        if (s.objs("diagnostic_plan").any { it.strs("source_urls").isNotEmpty() }) item { SectionCard("Sources du plan") {
+            s.objs("diagnostic_plan").flatMap { it.strs("source_urls") }.distinct().forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = Brand.Electric) }
+        } }
         item { SectionCard("Plan de diagnostic", subtitle = "Ne remplacer aucune pièce sans confirmation par mesure") {
             s.objs("diagnostic_plan").forEach { st ->
                 Text("${st.num("order")?.toInt()}. ${st.str("action")}", fontWeight = FontWeight.Medium)
@@ -431,12 +463,12 @@ fun SourcesScreen(vm: CaseViewModel) {
     val uriHandler = LocalUriHandler.current
     val reports = a.objs("research")
     LazyColumn(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        item { CaseStatus(vm); Text("Seules les sources réellement consultées par les moteurs de recherche sont listées. Aucune URL n'est générée.",
+        item { CaseStatus(vm); Text("Seules les pages réellement consultées par chaque IA pendant sa recherche web sont listées. Toute URL citée par une IA sans l'avoir consultée est retirée.",
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
         if (reports.isEmpty()) item { EmptyState("Aucune recherche effectuée.") }
         reports.forEach { r ->
             item {
-                SectionCard(r.obj("topic")?.str("subject") ?: "Recherche", subtitle = "Mode ${r.str("mode")} · ${(r["queries"] as? JsonArray)?.size ?: 0} requêtes · ${r.num("cost_usd") ?: 0} USD") {
+                SectionCard(r.obj("topic")?.str("subject") ?: "Recherche", subtitle = "Mode ${r.str("mode")} · ${(r["queries"] as? JsonArray)?.size ?: 0} requête(s) · ${r.obj("tokens")?.num("web_searches")?.toLong() ?: 0} recherche(s) web") {
                     val src = r.objs("sources")
                     if (src.isEmpty()) Text("Aucune source trouvée.", style = MaterialTheme.typography.bodySmall)
                     src.forEach { s ->

@@ -1,0 +1,124 @@
+{
+"findings": [
+{
+"id": "fuel_trim_b1_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:22",
+"doc:ld:23"
+]
+},
+{
+"id": "total_fuel_trim_b1_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:131"
+]
+},
+{
+"id": "af_learning_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:215",
+"doc:ld:216",
+"doc:ld:217",
+"doc:ld:218",
+"doc:ld:219"
+]
+},
+{
+"id": "conditions_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:6"
+]
+},
+{
+"id": "data_validity_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:103",
+"doc:ld:210",
+"doc:ld:211",
+"doc:ld:212",
+"doc:ld:213",
+"doc:ld:214"
+]
+}
+],
+"profile": {
+"make": {
+"value": "Toyota",
+"status": "report"
+},
+"model": {
+"value": "Corolla",
+"status": "report"
+},
+"model_year_selected": {
+"value": "2014",
+"status": "report"
+},
+"engine_code": {
+"value": "2ZR-FE",
+"status": "derived"
+},
+"odometer_km": {
+"value": 98071,
+"status": "report"
+},
+"model_code_ecu": {
+"value": "ZRE172",
+"status": "ecu"
+},
+"cylinders": {
+"value": 4,
+"status": "ecu"
+},
+"transmission": {
+"value": "Continuously variable transmission",
+"status": "ecu"
+},
+"fuel": {
+"value": "Essence (Gasoline/petrol)",
+"status": "ecu"
+},
+"destination": {
+"value": "A",
+"status": "ecu"
+},
+"manufacture_date": {
+"value": null,
+"status": "unknown"
+},
+"generation": {
+"value": null,
+"status": "unknown"
+},
+"displacement_cc": {
+"value": null,
+"status": "unknown"
+},
+"power": {
+"value": null,
+"status": "unknown"
+},
+"engine_family_description": {
+"value": null,
+"status": "unknown"
+},
+"color": {
+"value": null,
+"status": "not_applicable"
+},
+"trim": {
+"value": null,
+"status": "not_applicable"
+},
+"equipment": {
+"value": null,
+"status": "not_applicable"
+}
+},
+"conflicts": []
+}

@@ -1,0 +1,161 @@
+{
+"findings": [
+{
+"id": "pair_exhaust_gas_recirculation_egr_valve_position_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:27",
+"doc:ld:28"
+]
+},
+{
+"id": "pair_throttle_position_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:35",
+"doc:ld:36"
+]
+},
+{
+"id": "pair_variable_nozzle_turbocharger_vnt_position_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:45",
+"doc:ld:46"
+]
+},
+{
+"id": "pair_common_rail_pressure_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:52",
+"doc:ld:53"
+]
+},
+{
+"id": "conditions_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:6"
+]
+},
+{
+"id": "map_relative_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:3",
+"doc:ld:5"
+]
+},
+{
+"id": "data_validity_live_data",
+"severity": "info",
+"evidence": [
+"doc:ld:29",
+"doc:ld:30",
+"doc:ld:37",
+"doc:ld:38",
+"doc:ld:47",
+"doc:ld:54",
+"doc:ld:184",
+"doc:ld:185",
+"doc:ld:186",
+"doc:ld:187",
+"doc:ld:188",
+"doc:ld:195"
+]
+},
+{
+"id": "model_year_conflict",
+"severity": "attention",
+"evidence": [
+"doc:ld:207"
+]
+}
+],
+"profile": {
+"make": {
+"value": "Toyota",
+"status": "report"
+},
+"model": {
+"value": "Hilux",
+"status": "report"
+},
+"model_period": {
+"value": "08/2017-06/2018",
+"status": "report"
+},
+"region": {
+"value": "Europe/Others",
+"status": "report"
+},
+"odometer_km": {
+"value": 190392,
+"status": "report"
+},
+"engine_code": {
+"value": "2GD-FTV",
+"status": "ecu"
+},
+"model_code_ecu": {
+"value": "GUN",
+"status": "ecu"
+},
+"model_year_ecu": {
+"value": "2015",
+"status": "ecu"
+},
+"cylinders": {
+"value": 4,
+"status": "ecu"
+},
+"transmission": {
+"value": "Electronically controlled transmission (ECT) 6th",
+"status": "ecu"
+},
+"fuel": {
+"value": "Diesel",
+"status": "ecu"
+},
+"destination": {
+"value": "W",
+"status": "ecu"
+},
+"manufacture_date": {
+"value": null,
+"status": "unknown"
+},
+"generation": {
+"value": null,
+"status": "unknown"
+},
+"displacement_cc": {
+"value": null,
+"status": "unknown"
+},
+"power": {
+"value": null,
+"status": "unknown"
+},
+"engine_family_description": {
+"value": null,
+"status": "unknown"
+},
+"color": {
+"value": null,
+"status": "not_applicable"
+},
+"trim": {
+"value": null,
+"status": "not_applicable"
+},
+"equipment": {
+"value": null,
+"status": "not_applicable"
+}
+},
+"conflicts": [
+"model_year_ecu_vs_period"
+]
+}

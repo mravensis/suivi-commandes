@@ -18,7 +18,7 @@ import dagger.hilt.components.SingletonComponent
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Singleton
 
-/** Copie locale des dossiers pour la consultation hors connexion (JSON tel que renvoyé par le backend). */
+/** Copie locale des dossiers pour la consultation hors connexion (JSON produit par le moteur embarqué). */
 @Entity(tableName = "cases")
 data class CaseEntity(
     @PrimaryKey val id: String,
@@ -46,6 +46,7 @@ interface CaseDao {
     @Query("DELETE FROM documents WHERE caseId = :caseId") suspend fun deleteDocs(caseId: String)
     @Insert suspend fun addChat(c: ChatEntity)
     @Query("SELECT * FROM chat WHERE caseId = :caseId ORDER BY at") fun chat(caseId: String): Flow<List<ChatEntity>>
+    @Query("SELECT * FROM chat WHERE caseId = :caseId ORDER BY at") suspend fun chatOnce(caseId: String): List<ChatEntity>
     @Query("DELETE FROM chat WHERE caseId = :caseId") suspend fun deleteChat(caseId: String)
 }
 

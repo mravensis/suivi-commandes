@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -49,7 +48,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
@@ -84,7 +82,6 @@ fun HomeScreen(onNew: () -> Unit, onOpen: (String) -> Unit, onHistory: () -> Uni
     val cases by vm.cases.collectAsStateWithLifecycle()
     val health by vm.health.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
-    LaunchedEffect(Unit) { vm.checkHealth() }
     SimpleScaffold(stringResource(R.string.app_name), null, actions = {
         IconButton(onClick = onHistory) { Icon(Icons.Filled.History, stringResource(R.string.nav_history)) }
         IconButton(onClick = onSettings) { Icon(Icons.Filled.Settings, stringResource(R.string.nav_settings)) }
@@ -94,11 +91,9 @@ fun HomeScreen(onNew: () -> Unit, onOpen: (String) -> Unit, onHistory: () -> Uni
                 Text(stringResource(R.string.home_tagline), style = MaterialTheme.typography.headlineSmall)
                 Text(stringResource(R.string.home_no_vehicle_link), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
-                if (health != null) Chip(health!!, Brand.Cyan)
-                if (error != null) {
-                    ErrorBanner(error!!)
-                    OutlinedButton(onClick = onSettings) { Text(stringResource(R.string.nav_settings)) }
-                }
+                Chip(health, if (health.startsWith("IA")) Brand.Cyan else MaterialTheme.colorScheme.error)
+                if (!health.startsWith("IA")) OutlinedButton(onClick = onSettings) { Text("Ajouter une clé API") }
+                if (error != null) ErrorBanner(error!!)
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = onNew, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Add, null); Text(" " + stringResource(R.string.nav_new)) }
                 Row { StatTile("Dossiers enregistrés", cases.size.toString(), Modifier.weight(1f)) }
@@ -170,8 +165,9 @@ fun ImportScreen(vm: CaseViewModel, onDone: () -> Unit) {
             }
             if (ocrError != null) ErrorBanner(ocrError!!)
         }
-        if (ui.loading) com.autodiag.pro.ui.components.ProgressPanel(0.5f, "Envoi et extraction…")
+        if (ui.loading) com.autodiag.pro.ui.components.ProgressPanel(0.5f, "Lecture et extraction sur le téléphone…")
         if (ui.error != null) ErrorBanner(ui.error!!)
+        ui.importReport.forEach { Text("• $it", style = MaterialTheme.typography.bodySmall) }
         val docs = ui.case?.objs("documents").orEmpty()
         SectionCard("Documents du dossier (${docs.size})") {
             if (docs.isEmpty()) EmptyState("Aucun document importé.")
@@ -204,7 +200,7 @@ fun HistoryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: HomeViewMode
     }
     if (confirm != null) AlertDialog(onDismissRequest = { confirm = null },
         title = { Text(stringResource(R.string.action_delete)) },
-        text = { Text("Supprimer définitivement ce dossier (serveur et appareil) ?") },
+        text = { Text("Supprimer définitivement ce dossier et tous ses documents de ce téléphone ?") },
         confirmButton = { TextButton(onClick = { vm.delete(confirm!!); confirm = null }) { Text(stringResource(R.string.action_delete)) } },
         dismissButton = { TextButton(onClick = { confirm = null }) { Text(stringResource(R.string.action_cancel)) } })
 }
@@ -212,54 +208,70 @@ fun HistoryScreen(onBack: () -> Unit, onOpen: (String) -> Unit, vm: HomeViewMode
 @Composable
 fun SettingsScreen(onBack: () -> Unit, onLanguageChanged: () -> Unit, vm: SettingsViewModel = hiltViewModel()) {
     val s by vm.settings.collectAsStateWithLifecycle()
-    val usage by vm.usage.collectAsStateWithLifecycle()
     val error by vm.error.collectAsStateWithLifecycle()
-    var url by rememberSaveable { mutableStateOf(s.backendUrl) }
-    var token by rememberSaveable { mutableStateOf(s.token) }
-    LaunchedEffect(Unit) { vm.loadUsage() }
+    val test by vm.test.collectAsStateWithLifecycle()
+    var claude by rememberSaveable { mutableStateOf(s.claudeKey) }
+    var openai by rememberSaveable { mutableStateOf(s.openaiKey) }
+    var gemini by rememberSaveable { mutableStateOf(s.geminiKey) }
+    var mClaude by rememberSaveable { mutableStateOf(s.claudeModel) }
+    var mOpenai by rememberSaveable { mutableStateOf(s.openaiModel) }
+    var mGemini by rememberSaveable { mutableStateOf(s.geminiModel) }
+    fun current() = s.copy(claudeKey = claude, openaiKey = openai, geminiKey = gemini, claudeModel = mClaude, openaiModel = mOpenai, geminiModel = mGemini)
     SimpleScaffold(stringResource(R.string.nav_settings), onBack) { m ->
         Column(m.padding(16.dp).verticalScroll(rememberScrollState())) {
-            SectionCard("Serveur") {
-                OutlinedTextField(url, { url = it }, label = { Text(stringResource(R.string.settings_backend)) }, modifier = Modifier.fillMaxWidth(),
-                    keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri))
-                OutlinedTextField(token, { token = it }, label = { Text(stringResource(R.string.settings_token)) }, modifier = Modifier.fillMaxWidth(),
-                    visualTransformation = PasswordVisualTransformation())
-                Text("Les clés des fournisseurs IA et de recherche restent sur le serveur : elles ne sont jamais dans l'application.",
+            SectionCard("Intelligences artificielles", subtitle = "Claude · ChatGPT · Gemini — chacune fait sa propre recherche web, puis l'application en tire une conclusion croisée") {
+                Text("Les abonnements grand public (ChatGPT Plus, Claude Pro, Gemini Advanced) ne peuvent pas être utilisés par une autre application. " +
+                    "Il faut une clé API, créée gratuitement puis facturée à l'usage (séparément de l'abonnement) :\n" +
+                    "• Claude : console.anthropic.com → API Keys\n• ChatGPT : platform.openai.com → API keys\n• Gemini : aistudio.google.com → Get API key\n" +
+                    "Une seule clé suffit pour commencer ; avec les trois, l'application confronte les trois analyses.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                val test by vm.test.collectAsStateWithLifecycle()
+                OutlinedTextField(claude, { claude = it }, label = { Text("Clé API Claude (sk-ant-…)") }, modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                OutlinedTextField(mClaude, { mClaude = it }, label = { Text("Modèle Claude") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(openai, { openai = it }, label = { Text("Clé API OpenAI / ChatGPT (sk-…)") }, modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                OutlinedTextField(mOpenai, { mOpenai = it }, label = { Text("Modèle OpenAI") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(gemini, { gemini = it }, label = { Text("Clé API Gemini (AIza…)") }, modifier = Modifier.fillMaxWidth(),
+                    visualTransformation = PasswordVisualTransformation(), singleLine = true)
+                OutlinedTextField(mGemini, { mGemini = it }, label = { Text("Modèle Gemini") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                Text("Conclusion croisée rédigée par :", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Button(onClick = { vm.save(s.copy(backendUrl = url, token = token)); vm.testConnection() }) { Text(stringResource(R.string.action_save) + " + test") }
+                    listOf("claude" to "Claude", "openai" to "ChatGPT", "gemini" to "Gemini").forEach { (k, l) ->
+                        FilterChip(s.judge == k, { vm.save(current().copy(judge = k)) }, { Text(l) })
+                    }
                 }
-                Text("Exemples : https://autodiag.mon-domaine.fr  ·  192.168.1.20:8000 (PC sur le même Wi-Fi, APK debug)",
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { vm.save(current()); vm.testKeys() }) { Text(stringResource(R.string.action_save) + " + tester les clés") }
+                }
+                Text("Clés stockées chiffrées sur ce téléphone (Android Keystore) et envoyées uniquement au fournisseur concerné. " +
+                    "Le VIN, l'immatriculation, le client et le n° de série de la valise ne sont jamais transmis.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                if (test != null) Chip(test!!, Brand.Cyan)
+                if (test != null) Text(test!!, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
                 if (error != null) ErrorBanner(error!!)
             }
             SectionCard(stringResource(R.string.settings_theme)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("dark" to R.string.theme_dark, "light" to R.string.theme_light, "system" to R.string.theme_system).forEach { (k, l) ->
-                        FilterChip(s.theme == k, { vm.save(s.copy(theme = k)) }, { Text(stringResource(l)) })
+                        FilterChip(s.theme == k, { vm.save(current().copy(theme = k)) }, { Text(stringResource(l)) })
                     }
                 }
             }
             SectionCard(stringResource(R.string.settings_language)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("fr" to "Français", "en" to "English", "ar" to "العربية").forEach { (k, l) ->
-                        FilterChip(s.language == k, { vm.save(s.copy(language = k)); onLanguageChanged() }, { Text(l) })
+                        FilterChip(s.language == k, { vm.save(current().copy(language = k)); onLanguageChanged() }, { Text(l) })
                     }
                 }
             }
             SectionCard(stringResource(R.string.settings_mode)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("rapide" to R.string.mode_rapide, "approfondi" to R.string.mode_approfondi, "expertise_max" to R.string.mode_expertise_max).forEach { (k, l) ->
-                        FilterChip(s.defaultMode == k, { vm.save(s.copy(defaultMode = k)) }, { Text(stringResource(l)) })
+                        FilterChip(s.defaultMode == k, { vm.save(current().copy(defaultMode = k)) }, { Text(stringResource(l)) })
                     }
                 }
-                Text("RAPIDE : 2 cycles de recherche (≤ 8 requêtes, FR/EN), synthèse · APPROFONDI : 5 cycles (≤ 24 requêtes, FR/EN/DE), 4 agents IA · EXPERTISE MAX : 7 cycles (≤ 60 requêtes, 5 langues), 5 agents dont contre-expertise. Plafonds de coût appliqués par le serveur.",
+                Text("RAPIDE : jusqu'à 3 recherches web par IA · APPROFONDI : jusqu'à 6 par IA · EXPERTISE MAX : jusqu'à 10 par IA, raisonnement approfondi et contre-expertise par une deuxième IA. " +
+                    "Le coût dépend des tarifs de chaque fournisseur : le nombre de jetons consommés est affiché après chaque analyse.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
-            SectionCard("Coûts") {
-                Text(usage ?: "Non disponible", style = MaterialTheme.typography.bodySmall)
             }
         }
     }

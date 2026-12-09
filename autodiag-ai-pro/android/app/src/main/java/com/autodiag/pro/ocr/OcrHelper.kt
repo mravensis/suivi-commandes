@@ -20,6 +20,14 @@ object OcrHelper {
             .addOnCompleteListener { recognizer.close() }
     }
 
+    suspend fun read(bitmap: android.graphics.Bitmap): String = suspendCancellableCoroutine { cont ->
+        val recognizer = TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS)
+        recognizer.process(InputImage.fromBitmap(bitmap, 0))
+            .addOnSuccessListener { cont.resume(it.text) }
+            .addOnFailureListener { cont.resumeWithException(it) }
+            .addOnCompleteListener { recognizer.close() }
+    }
+
     private val NUMBER = Regex("[-+]?\\d+(?:[.,]\\d+)?")
 
     /** Premier nombre lu (ex. afficheur de multimètre) ; null si aucun. */

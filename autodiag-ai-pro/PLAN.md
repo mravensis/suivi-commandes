@@ -22,9 +22,11 @@
   sources, compatibilité véhicule) → `agents/` (orchestrateur 8 agents, prompts, schémas JSON, garde-fous,
   reprise sur point de contrôle) → `services/` (fiche véhicule, mode guidé, assistant, comparaison) →
   `reports/` (PDF ReportLab technique et client) ; `db/` SQLAlchemy (SQLite/PostgreSQL) ; jobs RQ/Redis.
-- **Android** : Compose + Material 3, MVVM, Hilt, Retrofit/OkHttp (kotlinx.serialization), Room (consultation
-  hors connexion), WorkManager (analyse longue avec progression réelle), ML Kit (OCR de mesures), Filament (GLB),
-  EncryptedSharedPreferences (jeton).
+- **Android (autonome depuis 0.2.0)** : Compose + Material 3, MVVM, Hilt, Room (dossiers sur le téléphone),
+  moteur embarqué `engine/` (port Kotlin du parseur, de la validation et de l'analyse, parité testée avec Python),
+  PdfBox-Android, `engine/ai/` (Claude via SDK anthropic-java, ChatGPT Responses API, Gemini generateContent ;
+  recherche web par chaque IA puis conclusion croisée), WorkManager (analyse longue, notification), ML Kit (OCR),
+  Filament (GLB), EncryptedSharedPreferences (clés API saisies par l'utilisateur).
 
 ## Les 8 agents
 | # | Agent | Nature |
@@ -46,6 +48,7 @@ plafonds de requêtes/coût croissants.
 2. Validation et fiche véhicule — **fait**
 3. Recherche et IA — **fait** (non testé contre les vraies API, faute de clés)
 4. Interface Android — **fait** (compilé, non exécuté sur appareil)
+4bis. Application autonome sans serveur (clés API Claude / ChatGPT / Gemini, conclusion croisée) — **fait** (aucun appel réel testé, faute de clés)
 5. Visualisation photo / 3D — **fait partiellement** (visualiseur GLB + silhouette ; pas de banque d'images)
 6. Mode guidé, assistant, avant/après — **fait**
 7. PDF et tests — **fait**
