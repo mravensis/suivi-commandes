@@ -100,8 +100,22 @@ cd android
 ./gradlew assembleRelease        # APK non signé (R8 activé) : signer avec apksigner / votre keystore
 ```
 
-Au premier lancement : **Paramètres** → URL du serveur (HTTPS) + jeton d'accès. Depuis l'émulateur Android,
-`http://10.0.2.2:8000/` est autorisé pour le développement (et seulement cette adresse en clair).
+### Connecter l'application au serveur
+
+L'application ne contacte **que votre serveur AutoDiag** (c'est lui qui fait les recherches Internet et les
+appels IA). Sans serveur en marche, elle affiche « Aucun serveur configuré » ou une erreur de connexion précise.
+
+**Test rapide avec un PC sur le même Wi-Fi (APK debug) :**
+```bash
+cd backend
+export API_TOKENS=mon-jeton-de-test
+uvicorn app.main:app --host 0.0.0.0 --port 8000     # --host 0.0.0.0 : accessible depuis le téléphone
+```
+Sur le téléphone : **Paramètres** → adresse `192.168.x.x:8000` (IP du PC, voir `ipconfig` / `ip a`) et jeton
+`mon-jeton-de-test` → **Enregistrer + test**. Autoriser le port 8000 dans le pare-feu du PC si besoin.
+
+**Production :** serveur `docker compose` avec un nom de domaine → adresse `https://votre-domaine`. L'APK release
+refuse tout HTTP non chiffré ; l'APK debug l'accepte pour les tests en réseau local.
 
 Écrans (17) : Accueil, Nouveau diagnostic, Import, Fiche véhicule + 3D, Tableau de bord, Codes défaut,
 Labo Live Data, Freeze Frame, Carte des systèmes, Causes probables, Mode guidé, Solutions, Documentation & sources,

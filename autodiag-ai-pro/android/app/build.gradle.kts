@@ -22,7 +22,7 @@ android {
         versionCode = 1
         versionName = "0.1.0"
         // Aucune clé API dans l'APK : seule l'URL du backend est configurable (écran Paramètres).
-        buildConfigField("String", "DEFAULT_BACKEND_URL", "\"https://autodiag.example.com/\"")
+        buildConfigField("String", "DEFAULT_BACKEND_URL", "\"\"")   // à saisir dans Paramètres
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     buildTypes {

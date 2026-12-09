@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Build DEBUG uniquement : HTTP autorisé vers l'émulateur hôte (10.0.2.2) et localhost. -->
-    <base-config cleartextTrafficPermitted="false" />
-    <domain-config cleartextTrafficPermitted="true">
-        <domain includeSubdomains="false">10.0.2.2</domain>
-        <domain includeSubdomains="false">localhost</domain>
-    </domain-config>
+    <!-- Build DEBUG uniquement : HTTP autorisé pour tester avec un serveur sur le réseau local
+         (PC sur le même Wi-Fi, émulateur 10.0.2.2). Le build release reste en HTTPS obligatoire. -->
+    <base-config cleartextTrafficPermitted="true" />
 </network-security-config>

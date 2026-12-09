@@ -40,7 +40,8 @@ Légende : ✅ vérifié par test ou exécution · 🟡 implémenté, non vérif
 | Visualiseur 3D GLB (Filament : rotation, zoom, vues, plein écran) | 🟡 | compilé ; rendu non vérifié sur appareil |
 | Photo photoréaliste automatique | ❌ | volontairement non fait sans source sous licence : photo réelle fournie par l'utilisateur, ou silhouette « illustrative » |
 | Tests unitaires JVM | ✅ | 3 tests ; `lintDebug` : 0 erreur |
-| HTTPS obligatoire en release ; HTTP vers 10.0.2.2 en debug uniquement | ✅ | vérifié dans les APK |
+| HTTPS obligatoire en release ; HTTP (réseau local) en debug uniquement | ✅ | vérifié dans les APK |
+| Adresse serveur à saisir (aucune adresse fictive), bouton « Enregistrer + test », erreurs réseau explicites | 🟡 | compilé ; non exécuté sur appareil |
 
 APK de test : `android/app/build/outputs/apk/debug/app-arm64-v8a-debug.apk` (≈ 42 Mo, non versionné).
 

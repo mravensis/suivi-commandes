@@ -95,7 +95,10 @@ fun HomeScreen(onNew: () -> Unit, onOpen: (String) -> Unit, onHistory: () -> Uni
                 Text(stringResource(R.string.home_no_vehicle_link), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(12.dp))
                 if (health != null) Chip(health!!, Brand.Cyan)
-                if (error != null) ErrorBanner(error!!)
+                if (error != null) {
+                    ErrorBanner(error!!)
+                    OutlinedButton(onClick = onSettings) { Text(stringResource(R.string.nav_settings)) }
+                }
                 Spacer(Modifier.height(12.dp))
                 Button(onClick = onNew, modifier = Modifier.fillMaxWidth()) { Icon(Icons.Filled.Add, null); Text(" " + stringResource(R.string.nav_new)) }
                 Row { StatTile("Dossiers enregistrés", cases.size.toString(), Modifier.weight(1f)) }
@@ -223,7 +226,14 @@ fun SettingsScreen(onBack: () -> Unit, onLanguageChanged: () -> Unit, vm: Settin
                     visualTransformation = PasswordVisualTransformation())
                 Text("Les clés des fournisseurs IA et de recherche restent sur le serveur : elles ne sont jamais dans l'application.",
                     style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Button(onClick = { vm.save(s.copy(backendUrl = url, token = token)) }) { Text(stringResource(R.string.action_save)) }
+                val test by vm.test.collectAsStateWithLifecycle()
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    Button(onClick = { vm.save(s.copy(backendUrl = url, token = token)); vm.testConnection() }) { Text(stringResource(R.string.action_save) + " + test") }
+                }
+                Text("Exemples : https://autodiag.mon-domaine.fr  ·  192.168.1.20:8000 (PC sur le même Wi-Fi, APK debug)",
+                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (test != null) Chip(test!!, Brand.Cyan)
+                if (error != null) ErrorBanner(error!!)
             }
             SectionCard(stringResource(R.string.settings_theme)) {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -250,7 +260,6 @@ fun SettingsScreen(onBack: () -> Unit, onLanguageChanged: () -> Unit, vm: Settin
             }
             SectionCard("Coûts") {
                 Text(usage ?: "Non disponible", style = MaterialTheme.typography.bodySmall)
-                if (error != null) ErrorBanner(error!!)
             }
         }
     }

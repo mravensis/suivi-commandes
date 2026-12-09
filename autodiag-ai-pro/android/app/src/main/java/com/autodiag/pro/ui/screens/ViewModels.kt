@@ -28,11 +28,24 @@ import retrofit2.HttpException
 import java.io.File
 import javax.inject.Inject
 
-/** Message d'erreur lisible ; jamais remplacé par un faux résultat. */
-fun Throwable.readable(): String = when (this) {
-    is HttpException -> "Serveur : HTTP ${code()} — " + (response()?.errorBody()?.string()?.take(300) ?: message())
-    is java.net.UnknownHostException -> "Serveur injoignable (hors connexion ?) — données locales affichées si disponibles"
-    else -> message ?: javaClass.simpleName
+/** Message d'erreur lisible et précis ; jamais remplacé par un faux résultat. */
+fun Throwable.readable(): String {
+    val chain = generateSequence(this) { it.cause }.toList()
+    fun has(name: String) = chain.any { it.javaClass.simpleName == name }
+    val text = chain.joinToString(" ") { it.message.orEmpty() }
+    return when {
+        this is com.autodiag.pro.di.ServerNotConfigured -> message!!
+        this is HttpException && code() == 401 -> "Jeton refusé par le serveur (401) : vérifiez le jeton dans Paramètres (variable API_TOKENS du serveur)."
+        this is HttpException && code() == 503 -> "Le serveur n'a aucun jeton configuré (503) : définir API_TOKENS sur le serveur."
+        this is HttpException && code() == 429 -> "Trop de requêtes (429) : réessayez dans une minute."
+        this is HttpException -> "Serveur : HTTP ${code()} — " + (response()?.errorBody()?.string()?.take(300) ?: message())
+        text.contains("CLEARTEXT", true) -> "HTTP non chiffré refusé par Android : utilisez une adresse https:// (ou l'APK debug pour un serveur local)."
+        has("UnknownHostException") -> "Nom de serveur introuvable (DNS) : vérifiez l'adresse dans Paramètres, ou la connexion Internet du téléphone."
+        has("ConnectException") -> "Connexion refusée : le serveur ne tourne pas, ou n'écoute pas sur le réseau (lancer uvicorn avec --host 0.0.0.0), ou pare-feu."
+        has("SocketTimeoutException") -> "Délai dépassé : serveur injoignable depuis ce réseau (même Wi-Fi que le PC ? pare-feu ?)."
+        has("SSLHandshakeException") || has("SSLPeerUnverifiedException") -> "Erreur HTTPS (certificat) : le serveur doit avoir un certificat valide."
+        else -> message ?: javaClass.simpleName
+    }
 }
 
 @HiltViewModel
@@ -42,6 +55,7 @@ class HomeViewModel @Inject constructor(private val repo: CaseRepository) : View
     val error = MutableStateFlow<String?>(null)
 
     fun checkHealth() = viewModelScope.launch {
+        error.value = null
         runCatching { repo.health() }
             .onSuccess { health.value = "Connecté — recherche : " + (it["search_providers"]?.toString() ?: "[]") + " · IA : " + (it["llm_providers"]?.toString() ?: "[]") }
             .onFailure { health.value = null; error.value = it.readable() }
@@ -193,7 +207,16 @@ class SettingsViewModel @Inject constructor(private val store: SettingsStore, pr
     val settings: StateFlow<AppSettings> = store.state
     val usage = MutableStateFlow<String?>(null)
     val error = MutableStateFlow<String?>(null)
+    val test = MutableStateFlow<String?>(null)
     fun save(s: AppSettings) = store.update(s)
+
+    /** Teste réellement l'adresse et le jeton (health ne demande pas de jeton ; usage oui). */
+    fun testConnection() = viewModelScope.launch {
+        test.value = "Test en cours…"; error.value = null
+        runCatching { repo.health(); repo.usage() }
+            .onSuccess { test.value = "✓ Connexion et jeton OK" }
+            .onFailure { test.value = null; error.value = it.readable() }
+    }
     fun loadUsage() = viewModelScope.launch {
         runCatching { repo.usage() }.onSuccess { usage.value = "Dépense IA ce mois : ${it["spent_usd_this_month"]} USD / budget ${it["budget_usd"]} USD" }
             .onFailure { error.value = it.readable() }

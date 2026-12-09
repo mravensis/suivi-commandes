@@ -41,7 +41,7 @@ class SettingsStore @Inject constructor(@ApplicationContext private val ctx: Con
     )
 
     fun update(s: AppSettings) {
-        val url = s.backendUrl.trim().let { if (it.endsWith("/")) it else "$it/" }
+        val url = normalizeUrl(s.backendUrl)
         prefs.edit().putString("backend_url", url).putString("token", s.token.trim())
             .putString("theme", s.theme).putString("language", s.language).putString("mode", s.defaultMode).apply()
         // Langue d'interface aussi en préférences simples (lue avant l'injection, dans attachBaseContext).
@@ -50,6 +50,17 @@ class SettingsStore @Inject constructor(@ApplicationContext private val ctx: Con
     }
 
     companion object {
+        /** « 192.168.1.20:8000 » → « http://192.168.1.20:8000/ » ; « mon-serveur.fr » → « https://mon-serveur.fr/ ». */
+        fun normalizeUrl(raw: String): String {
+            var u = raw.trim()
+            if (u.isEmpty()) return ""
+            if (!u.startsWith("http://", true) && !u.startsWith("https://", true)) {
+                val host = u.substringBefore('/').substringBefore(':')
+                val local = host == "localhost" || Regex("""^\d{1,3}(\.\d{1,3}){3}$""").matches(host)
+                u = (if (local) "http://" else "https://") + u
+            }
+            return if (u.endsWith("/")) u else "$u/"
+        }
         const val UI_PREFS = "ui_prefs"
         fun uiLanguage(ctx: Context): String = ctx.getSharedPreferences(UI_PREFS, Context.MODE_PRIVATE).getString("lang", "fr") ?: "fr"
     }
