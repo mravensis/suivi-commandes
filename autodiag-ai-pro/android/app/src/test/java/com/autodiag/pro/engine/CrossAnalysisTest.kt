@@ -133,4 +133,11 @@ class CrossAnalysisTest {
         val cards = r["dtc_cards"]!!.jsonArray.map { it.jsonObject }
         assertTrue(cards.any { it.s("normalized").startsWith("P0172") || it.s("original") == "P017200" })
     }
+
+    @Test fun bestGeminiModelChoice() {
+        val ms = listOf("gemini-2.5-flash-lite", "gemini-3.5-pro", "gemini-3.8-flash", "gemini-3.8-pro-preview", "gemini-3.8-flash-image", "text-embedding-004")
+        assertEquals("gemini-3.8-flash", com.autodiag.pro.engine.ai.bestGemini(ms))   // stable préféré à une préversion de même version
+        assertEquals("gemini-3.8-pro", com.autodiag.pro.engine.ai.bestGemini(ms + "gemini-3.8-pro"))
+        assertNull(com.autodiag.pro.engine.ai.bestGemini(listOf("text-embedding-004")))
+    }
 }

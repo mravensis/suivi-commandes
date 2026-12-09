@@ -111,7 +111,7 @@ cd android
 2. Saisir une ou plusieurs **clés API** puis **Enregistrer + tester les clés** :
    - Claude : <https://console.anthropic.com> → *API Keys* (modèle par défaut `claude-opus-5-5`)
    - ChatGPT : <https://platform.openai.com> → *API keys* (modèle par défaut `gpt-5`, modifiable)
-   - Gemini : <https://aistudio.google.com> → *Get API key* (modèle par défaut `gemini-2.5-pro`, modifiable)
+   - Gemini : <https://aistudio.google.com> → *Get API key* (modèle « auto » par défaut : le plus récent disponible pour votre clé ; `gemini-2.5-pro` a été arrêté par Google le 01/12/2026)
 
    Les abonnements grand public (ChatGPT Plus, Claude Pro, Gemini Advanced) **ne donnent pas accès à l'API** :
    l'usage API est facturé séparément, à la consommation, par chaque fournisseur. Le test des clés liste les

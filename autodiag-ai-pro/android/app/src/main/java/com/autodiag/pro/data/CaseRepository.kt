@@ -249,10 +249,19 @@ class CaseRepository @Inject constructor(
         val ps = s.providers()
         if (ps.isEmpty()) return listOf("Aucune clé saisie.")
         return ps.map { p ->
-            runCatching { p.listModels() }.fold(
-                { models -> if (models.isEmpty() || models.any { it == p.model || it.endsWith("/${p.model}") }) "✓ ${p.label} : clé acceptée, modèle « ${p.model} » disponible"
-                    else "⚠ ${p.label} : clé acceptée mais modèle « ${p.model} » absent. Exemples disponibles : ${models.take(8).joinToString()}" },
-                { "✗ ${p.label} : ${it.message}" })
+            runCatching { p.listModels() }.fold({ models ->
+                val ok = models.isEmpty() || models.any { it == p.model || it.endsWith("/${p.model}") }
+                val best = if (ok) null else p.pickBest(models)
+                when {
+                    ok -> "✓ ${p.label} : clé acceptée, modèle « ${p.model} » disponible"
+                    best != null -> {
+                        val cur = settings.state.value
+                        if (p.id == "gemini") settings.update(cur.copy(geminiModel = best))
+                        "✓ ${p.label} : clé acceptée. Modèle « ${p.model} » indisponible → « $best » choisi automatiquement"
+                    }
+                    else -> "⚠ ${p.label} : clé acceptée mais modèle « ${p.model} » absent. Disponibles : ${models.take(10).joinToString()}"
+                }
+            }, { "✗ ${p.label} : ${it.message}" })
         }
     }
 

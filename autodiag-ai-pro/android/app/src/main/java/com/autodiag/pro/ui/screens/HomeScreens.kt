@@ -216,6 +216,7 @@ fun SettingsScreen(onBack: () -> Unit, onLanguageChanged: () -> Unit, vm: Settin
     var mClaude by rememberSaveable { mutableStateOf(s.claudeModel) }
     var mOpenai by rememberSaveable { mutableStateOf(s.openaiModel) }
     var mGemini by rememberSaveable { mutableStateOf(s.geminiModel) }
+    LaunchedEffect(s.geminiModel) { mGemini = s.geminiModel }   // modèle choisi automatiquement par le test
     fun current() = s.copy(claudeKey = claude, openaiKey = openai, geminiKey = gemini, claudeModel = mClaude, openaiModel = mOpenai, geminiModel = mGemini)
     SimpleScaffold(stringResource(R.string.nav_settings), onBack) { m ->
         Column(m.padding(16.dp).verticalScroll(rememberScrollState())) {
@@ -233,7 +234,7 @@ fun SettingsScreen(onBack: () -> Unit, onLanguageChanged: () -> Unit, vm: Settin
                 OutlinedTextField(mOpenai, { mOpenai = it }, label = { Text("Modèle OpenAI") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 OutlinedTextField(gemini, { gemini = it }, label = { Text("Clé API Gemini (AIza…)") }, modifier = Modifier.fillMaxWidth(),
                     visualTransformation = PasswordVisualTransformation(), singleLine = true)
-                OutlinedTextField(mGemini, { mGemini = it }, label = { Text("Modèle Gemini") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
+                OutlinedTextField(mGemini, { mGemini = it }, label = { Text("Modèle Gemini (« auto » = le meilleur disponible)") }, modifier = Modifier.fillMaxWidth(), singleLine = true)
                 Text("Conclusion croisée rédigée par :", style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 8.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf("claude" to "Claude", "openai" to "ChatGPT", "gemini" to "Gemini").forEach { (k, l) ->

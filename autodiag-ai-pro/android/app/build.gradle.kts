@@ -19,8 +19,8 @@ android {
         applicationId = "com.autodiag.pro"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
-        versionName = "0.2.0"
+        versionCode = 4
+        versionName = "0.2.1"
         // Aucune clé API dans l'APK : seule l'URL du backend est configurable (écran Paramètres).
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }

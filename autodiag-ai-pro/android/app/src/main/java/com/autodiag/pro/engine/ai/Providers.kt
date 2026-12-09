@@ -49,6 +49,8 @@ interface AiProvider {
     suspend fun ask(system: String, user: String, webSearch: Boolean, maxSearches: Int, deep: Boolean = false): AiAnswer
     /** Vérifie la clé (liste des modèles : sans coût) et renvoie les modèles disponibles. */
     suspend fun listModels(): List<String>
+    /** Meilleur modèle de remplacement parmi ceux du compte (null : pas de choix automatique). */
+    fun pickBest(models: List<String>): String? = null
 }
 
 private val JSON_MT = "application/json".toMediaType()
@@ -60,13 +62,19 @@ private fun http(baseTimeoutMin: Long = 10) = OkHttpClient.Builder()
 private fun httpError(provider: String, code: Int, body: String): AiError {
     val msg = runCatching { json.parseToJsonElement(body).jsonObject["error"]?.let { e ->
         (e as? JsonObject)?.get("message")?.jsonPrimitive?.contentOrNull ?: e.toString() } }.getOrNull() ?: body.take(300)
-    val hint = when (code) {
+    val low = body.lowercase()
+    val hint = when {
+        "api key not valid" in low || "api_key_invalid" in low -> "clé API invalide (vérifiez qu'elle est copiée en entier, sans espace)"
+        "location is not supported" in low -> "l'API n'est pas disponible depuis votre pays/région pour ce compte"
+        "service_disabled" in low || "has not been used in project" in low -> "API non activée sur le projet Google de cette clé"
+        "billing" in low && code in 400..429 -> "facturation requise pour ce modèle ou cet outil sur ce compte"
+        else -> when (code) {
         401, 403 -> "clé API refusée ou sans droits"
         404 -> "modèle introuvable pour cette clé (vérifier le nom du modèle)"
         429 -> "quota ou limite de débit atteint (crédit API épuisé ?)"
         in 500..599 -> "service momentanément indisponible"
         else -> "erreur"
-    }
+    } }
     return AiError(provider, "$provider : $hint (HTTP $code) — $msg")
 }
 
@@ -184,22 +192,38 @@ class OpenAiProvider(private val apiKey: String, override val model: String, pri
 
 // ------------------------------------------------------------------------------------------ Gemini
 /** Gemini (API generateContent) avec l'ancrage Recherche Google. */
-class GeminiProvider(private val apiKey: String, override val model: String, private val base: String = "https://generativelanguage.googleapis.com/") : AiProvider {
+class GeminiProvider(private val apiKey: String, model: String, private val base: String = "https://generativelanguage.googleapis.com/") : AiProvider {
     override val id = "gemini"; override val label = "Gemini"
     private val client = http()
+    /** « auto » (ou vide) : le meilleur modèle disponible pour cette clé est choisi via la liste des modèles. */
+    @Volatile private var current: String = model.trim().ifEmpty { "auto" }
+    override val model: String get() = current
 
     override suspend fun ask(system: String, user: String, webSearch: Boolean, maxSearches: Int, deep: Boolean): AiAnswer = withContext(Dispatchers.IO) {
+        if (current == "auto") current = pickBest(listModels()) ?: throw AiError(id, "Gemini : aucun modèle de génération disponible pour cette clé")
+        try { call(system, user, webSearch) } catch (e: AiError) {
+            // Modèle retiré ou inconnu (ex. gemini-2.5-pro arrêté le 01/12/2026) : bascule automatique, une seule fois.
+            if (e.message?.contains("HTTP 404") != true) throw e
+            val best = pickBest(listModels())?.takeIf { it != current } ?: throw e
+            current = best
+            call(system, user, webSearch)
+        }
+    }
+
+    private fun call(system: String, user: String, webSearch: Boolean): AiAnswer {
         val body = buildJsonObject {
             putJsonObject("systemInstruction") { putJsonArray("parts") { add(buildJsonObject { put("text", system) }) } }
             putJsonArray("contents") { add(buildJsonObject { put("role", "user"); putJsonArray("parts") { add(buildJsonObject { put("text", user) }) } }) }
             if (webSearch) putJsonArray("tools") { add(buildJsonObject { putJsonObject("google_search") {} }) }
-            putJsonObject("generationConfig") { put("maxOutputTokens", 16000) }
+            putJsonObject("generationConfig") { put("maxOutputTokens", 32768) }
         }
-        val req = Request.Builder().url(base + "v1beta/models/$model:generateContent").header("x-goog-api-key", apiKey)
+        val req = Request.Builder().url(base + "v1beta/models/$current:generateContent").header("x-goog-api-key", apiKey)
             .post(body.toString().toRequestBody(JSON_MT)).build()
         val raw = client.newCall(req).execute().use { r -> val s = r.body.string(); if (!r.isSuccessful) throw httpError(label, r.code, s); s }
-        parseResponse(raw)
+        return parseResponse(raw)
     }
+
+    override fun pickBest(models: List<String>): String? = bestGemini(models)
 
     fun parseResponse(raw: String): AiAnswer {
         val o = json.parseToJsonElement(raw).jsonObject
@@ -216,7 +240,9 @@ class GeminiProvider(private val apiKey: String, override val model: String, pri
         }.distinctBy { it.url }
         val queries = (gm?.get("webSearchQueries") as? JsonArray).orEmpty().mapNotNull { it.jsonPrimitive.contentOrNull }
         val usage = o["usageMetadata"] as? JsonObject
-        if (text.isBlank()) throw AiError(id, "Gemini : réponse vide (finishReason ${cand["finishReason"]})")
+        if (text.isBlank()) throw AiError(id, if (cand["finishReason"]?.jsonPrimitive?.contentOrNull == "MAX_TOKENS")
+            "Gemini : réponse interrompue (limite de longueur atteinte pendant le raisonnement) — réessayer en mode RAPIDE"
+            else "Gemini : réponse vide (finishReason ${cand["finishReason"]})")
         return AiAnswer(id, o["modelVersion"]?.jsonPrimitive?.contentOrNull ?: model, text, sources, queries,
             usage?.get("promptTokenCount")?.jsonPrimitive?.longOrNull ?: 0, usage?.get("candidatesTokenCount")?.jsonPrimitive?.longOrNull ?: 0, queries.size.toLong())
     }
@@ -225,10 +251,25 @@ class GeminiProvider(private val apiKey: String, override val model: String, pri
         val req = Request.Builder().url(base + "v1beta/models?pageSize=200").header("x-goog-api-key", apiKey).build()
         client.newCall(req).execute().use { r ->
             val s = r.body.string(); if (!r.isSuccessful) throw httpError(label, r.code, s)
-            (json.parseToJsonElement(s).jsonObject["models"] as? JsonArray).orEmpty()
-                .mapNotNull { it.jsonObject["name"]?.jsonPrimitive?.contentOrNull?.removePrefix("models/") }.sorted()
+            (json.parseToJsonElement(s).jsonObject["models"] as? JsonArray).orEmpty().map { it.jsonObject }
+                .filter { m -> (m["supportedGenerationMethods"] as? JsonArray)?.any { it.jsonPrimitive.contentOrNull == "generateContent" } ?: true }
+                .mapNotNull { it["name"]?.jsonPrimitive?.contentOrNull?.removePrefix("models/") }.sorted()
         }
     }
+}
+
+/**
+ * Choix du modèle Gemini : modèles texte uniquement ; version la plus récente ; stable avant préversion ;
+ * puis Pro > Flash > Flash-Lite.
+ */
+fun bestGemini(models: List<String>): String? {
+    val excluded = Regex("embed|image|tts|audio|live|vision|aqa|imagen|veo|robotics|computer|gemma|learnlm|nano|native", RegexOption.IGNORE_CASE)
+    fun version(m: String) = Regex("""gemini-(\d+(?:\.\d+)?)""").find(m)?.groupValues?.get(1)?.toDoubleOrNull()
+    return models.filter { it.startsWith("gemini-") && !excluded.containsMatchIn(it) && version(it) != null }
+        .maxWithOrNull(compareBy<String>({ version(it)!! },
+            { if ("preview" in it || "exp" in it) 0 else 1 },
+            { when { "flash-lite" in it -> 1; "flash" in it -> 2; "pro" in it -> 3; else -> 0 } },
+            { if ("latest" in it) 1 else 0 }, { -it.length }))
 }
 
 private fun JsonArray?.orEmpty(): List<kotlinx.serialization.json.JsonElement> = this ?: emptyList()

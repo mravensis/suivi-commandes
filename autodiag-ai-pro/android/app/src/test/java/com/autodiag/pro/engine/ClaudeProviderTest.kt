@@ -86,4 +86,23 @@ class ClaudeProviderTest {
         assertTrue(heads[0].startsWith("POST /v1beta/models/g:generateContent") && "x-goog-api-key: AIza-test" in heads[0])
         assertTrue("\"google_search\"" in bodies[0])
     }
+
+    @Test fun geminiRetiredModelSwitchesToBestAvailable() = runBlocking {
+        responses.addLast(404 to """{"error":{"code":404,"message":"models/gemini-2.5-pro is not found","status":"NOT_FOUND"}}""")
+        responses.addLast(200 to """{"models":[
+            {"name":"models/gemini-3.8-flash","supportedGenerationMethods":["generateContent"]},
+            {"name":"models/gemini-3.5-pro","supportedGenerationMethods":["generateContent"]},
+            {"name":"models/text-embedding-004","supportedGenerationMethods":["embedContent"]}]}""")
+        responses.addLast(200 to """{"candidates":[{"content":{"parts":[{"text":"{}"}]}}]}""")
+        val p = com.autodiag.pro.engine.ai.GeminiProvider("AIza-test", "gemini-2.5-pro", url() + "/")
+        p.ask("sys", "user", true, 3)
+        assertEquals("gemini-3.8-flash", p.model)
+        assertTrue(heads[2].startsWith("POST /v1beta/models/gemini-3.8-flash:generateContent"))
+    }
+
+    @Test fun geminiInvalidKeyMessageIsExplicit() = runBlocking {
+        responses.addLast(400 to """{"error":{"code":400,"message":"API key not valid. Please pass a valid API key.","status":"INVALID_ARGUMENT"}}""")
+        val e = runCatching { com.autodiag.pro.engine.ai.GeminiProvider("x", "gemini-3.8-flash", url() + "/").ask("s", "u", false, 0) }.exceptionOrNull()
+        assertTrue(e!!.message!!.contains("clé API invalide"))
+    }
 }

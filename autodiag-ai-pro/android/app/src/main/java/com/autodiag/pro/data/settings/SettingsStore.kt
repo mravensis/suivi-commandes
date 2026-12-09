@@ -33,7 +33,7 @@ data class AppSettings(
     companion object {
         const val DEFAULT_CLAUDE = "claude-opus-5-5"
         const val DEFAULT_OPENAI = "gpt-5"
-        const val DEFAULT_GEMINI = "gemini-2.5-pro"
+        const val DEFAULT_GEMINI = "auto"   // meilleur modèle disponible pour la clé
     }
     fun providers(): List<AiProvider> = buildList {
         if (claudeKey.isNotBlank()) add(ClaudeProvider(claudeKey.trim(), claudeModel.trim().ifEmpty { DEFAULT_CLAUDE }))
@@ -57,7 +57,8 @@ class SettingsStore @Inject constructor(@ApplicationContext private val ctx: Con
     private fun read() = AppSettings(
         claudeKey = s("key_claude", ""), openaiKey = s("key_openai", ""), geminiKey = s("key_gemini", ""),
         claudeModel = s("model_claude", AppSettings.DEFAULT_CLAUDE), openaiModel = s("model_openai", AppSettings.DEFAULT_OPENAI),
-        geminiModel = s("model_gemini", AppSettings.DEFAULT_GEMINI), judge = s("judge", "claude"),
+        // gemini-2.5-* arrêtés par Google le 01/12/2026 : passage automatique en « auto ».
+        geminiModel = s("model_gemini", AppSettings.DEFAULT_GEMINI).let { if (it.startsWith("gemini-2.5-pro") || it.startsWith("gemini-2.5-flash") && "lite" !in it || it.isBlank()) "auto" else it }, judge = s("judge", "claude"),
         theme = s("theme", "dark"), language = s("language", "fr"), defaultMode = s("mode", "approfondi"),
     )
 
