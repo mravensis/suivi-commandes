@@ -1,0 +1,807 @@
+{
+  "$defs": {
+    "DTC": {
+      "properties": {
+        "uid": {
+          "title": "Uid",
+          "type": "string"
+        },
+        "original": {
+          "title": "Original",
+          "type": "string"
+        },
+        "normalized": {
+          "title": "Normalized",
+          "type": "string"
+        },
+        "base_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Base Code"
+        },
+        "suffix": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Suffix"
+        },
+        "letter_system": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Letter System"
+        },
+        "code_type": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Code Type"
+        },
+        "format": {
+          "default": "unknown",
+          "title": "Format",
+          "type": "string"
+        },
+        "description_report": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Description Report"
+        },
+        "ecu": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ecu"
+        },
+        "status": {
+          "$ref": "#/$defs/DTCStatus",
+          "default": "unknown"
+        },
+        "status_raw": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status Raw"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "processing_status": {
+          "default": "extracted",
+          "title": "Processing Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uid",
+        "original",
+        "normalized",
+        "source"
+      ],
+      "title": "DTC",
+      "type": "object"
+    },
+    "DTCStatus": {
+      "enum": [
+        "active",
+        "stored",
+        "pending",
+        "permanent",
+        "intermittent",
+        "history",
+        "freeze_frame_reference",
+        "unknown"
+      ],
+      "title": "DTCStatus",
+      "type": "string"
+    },
+    "DocumentType": {
+      "enum": [
+        "autel_live_data",
+        "autel_freeze_frame",
+        "autel_auto_scan",
+        "autel_dtc",
+        "autel_unknown",
+        "csv",
+        "excel",
+        "image",
+        "text",
+        "unknown"
+      ],
+      "title": "DocumentType",
+      "type": "string"
+    },
+    "FreezeFrame": {
+      "properties": {
+        "uid": {
+          "title": "Uid",
+          "type": "string"
+        },
+        "dtc_original": {
+          "title": "Dtc Original",
+          "type": "string"
+        },
+        "dtc_description": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Dtc Description"
+        },
+        "parameters": {
+          "items": {
+            "$ref": "#/$defs/LiveParameter"
+          },
+          "title": "Parameters",
+          "type": "array"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        }
+      },
+      "required": [
+        "uid",
+        "dtc_original",
+        "source"
+      ],
+      "title": "FreezeFrame",
+      "type": "object"
+    },
+    "LiveParameter": {
+      "properties": {
+        "uid": {
+          "title": "Uid",
+          "type": "string"
+        },
+        "index": {
+          "title": "Index",
+          "type": "integer"
+        },
+        "row_no": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Row No"
+        },
+        "original_name": {
+          "title": "Original Name",
+          "type": "string"
+        },
+        "raw_value": {
+          "title": "Raw Value",
+          "type": "string"
+        },
+        "raw_unit": {
+          "default": "",
+          "title": "Raw Unit",
+          "type": "string"
+        },
+        "value_kind": {
+          "$ref": "#/$defs/ValueKind"
+        },
+        "numeric_value": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Numeric Value"
+        },
+        "occurrence": {
+          "default": 1,
+          "title": "Occurrence",
+          "type": "integer"
+        },
+        "source": {
+          "$ref": "#/$defs/SourceRef"
+        },
+        "family": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Family"
+        },
+        "name_fr": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name Fr"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ParameterStatus"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "status_reasons": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Status Reasons",
+          "type": "array"
+        },
+        "processing_status": {
+          "default": "extracted",
+          "title": "Processing Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "uid",
+        "index",
+        "original_name",
+        "raw_value",
+        "value_kind",
+        "source"
+      ],
+      "title": "LiveParameter",
+      "type": "object"
+    },
+    "ParameterStatus": {
+      "description": "Statut de validation d'un paramètre (Agent 2).",
+      "enum": [
+        "valid",
+        "unsupported",
+        "unavailable",
+        "suspected_sentinel",
+        "physically_implausible",
+        "state",
+        "counter",
+        "learned_value",
+        "historical",
+        "active_test_dependent",
+        "support_flag",
+        "needs_review"
+      ],
+      "title": "ParameterStatus",
+      "type": "string"
+    },
+    "ParseIssue": {
+      "properties": {
+        "level": {
+          "enum": [
+            "info",
+            "warning",
+            "error"
+          ],
+          "title": "Level",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "source": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/SourceRef"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "raw": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw"
+        }
+      },
+      "required": [
+        "level",
+        "message"
+      ],
+      "title": "ParseIssue",
+      "type": "object"
+    },
+    "ReportMeta": {
+      "properties": {
+        "report_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Report Id"
+        },
+        "export_time": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Export Time"
+        },
+        "scanner": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Scanner"
+        },
+        "software_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Software Version"
+        },
+        "report_title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Report Title"
+        }
+      },
+      "title": "ReportMeta",
+      "type": "object"
+    },
+    "SourceRef": {
+      "properties": {
+        "document_id": {
+          "title": "Document Id",
+          "type": "string"
+        },
+        "page": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Page"
+        },
+        "bbox": {
+          "anyOf": [
+            {
+              "maxItems": 4,
+              "minItems": 4,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Bbox"
+        },
+        "section": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Section"
+        }
+      },
+      "required": [
+        "document_id"
+      ],
+      "title": "SourceRef",
+      "type": "object"
+    },
+    "ValueKind": {
+      "enum": [
+        "numeric",
+        "state",
+        "text",
+        "empty"
+      ],
+      "title": "ValueKind",
+      "type": "string"
+    },
+    "VehicleHeader": {
+      "description": "Ce que dit le rapport — rien de plus.",
+      "properties": {
+        "raw_vehicle_line": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Raw Vehicle Line"
+        },
+        "make": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Make"
+        },
+        "model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model"
+        },
+        "model_period": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Period"
+        },
+        "model_year": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Year"
+        },
+        "engine_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Engine Code"
+        },
+        "model_code": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Model Code"
+        },
+        "region": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Region"
+        },
+        "odometer_km": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Odometer Km"
+        },
+        "path": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Path"
+        },
+        "sub_model": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Sub Model"
+        },
+        "vin_present": {
+          "default": false,
+          "title": "Vin Present",
+          "type": "boolean"
+        },
+        "plate_present": {
+          "default": false,
+          "title": "Plate Present",
+          "type": "boolean"
+        }
+      },
+      "title": "VehicleHeader",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "document_id": {
+      "title": "Document Id",
+      "type": "string"
+    },
+    "filename": {
+      "title": "Filename",
+      "type": "string"
+    },
+    "sha256": {
+      "title": "Sha256",
+      "type": "string"
+    },
+    "doc_type": {
+      "$ref": "#/$defs/DocumentType"
+    },
+    "page_count": {
+      "default": 0,
+      "title": "Page Count",
+      "type": "integer"
+    },
+    "extraction_method": {
+      "default": "native_text",
+      "title": "Extraction Method",
+      "type": "string"
+    },
+    "meta": {
+      "$ref": "#/$defs/ReportMeta"
+    },
+    "vehicle": {
+      "$ref": "#/$defs/VehicleHeader"
+    },
+    "live_data": {
+      "items": {
+        "$ref": "#/$defs/LiveParameter"
+      },
+      "title": "Live Data",
+      "type": "array"
+    },
+    "freeze_frames": {
+      "items": {
+        "$ref": "#/$defs/FreezeFrame"
+      },
+      "title": "Freeze Frames",
+      "type": "array"
+    },
+    "dtcs": {
+      "items": {
+        "$ref": "#/$defs/DTC"
+      },
+      "title": "Dtcs",
+      "type": "array"
+    },
+    "issues": {
+      "items": {
+        "$ref": "#/$defs/ParseIssue"
+      },
+      "title": "Issues",
+      "type": "array"
+    },
+    "sections": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Sections",
+      "type": "array"
+    },
+    "timeseries": {
+      "additionalProperties": {
+        "items": {
+          "maxItems": 2,
+          "minItems": 2,
+          "prefixItems": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "type": "array"
+        },
+        "type": "array"
+      },
+      "title": "Timeseries",
+      "type": "object"
+    },
+    "timeseries_units": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Timeseries Units",
+      "type": "object"
+    },
+    "attachments": {
+      "items": {
+        "additionalProperties": true,
+        "type": "object"
+      },
+      "title": "Attachments",
+      "type": "array"
+    },
+    "raw_text": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Raw Text"
+    },
+    "vehicle_fingerprint": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Vehicle Fingerprint"
+    }
+  },
+  "required": [
+    "document_id",
+    "filename",
+    "sha256",
+    "doc_type"
+  ],
+  "title": "ParsedDocument",
+  "type": "object"
+}

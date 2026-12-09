@@ -1,0 +1,215 @@
+{
+  "$defs": {
+    "Confidence": {
+      "description": "Niveau qualitatif — aucun pourcentage inventé.",
+      "enum": [
+        "forte",
+        "moderee",
+        "faible",
+        "donnees_insuffisantes"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "Evidence": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "parameter",
+            "dtc",
+            "freeze_frame",
+            "source",
+            "rule",
+            "measurement"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "statement"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "SourceCitation": {
+      "properties": {
+        "url": {
+          "title": "Url",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "provider": {
+          "title": "Provider",
+          "type": "string"
+        },
+        "retrieved_at": {
+          "format": "date-time",
+          "title": "Retrieved At",
+          "type": "string"
+        },
+        "snippet": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Snippet"
+        },
+        "relevance": {
+          "default": "medium",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ],
+          "title": "Relevance",
+          "type": "string"
+        },
+        "source_class": {
+          "default": "other",
+          "title": "Source Class",
+          "type": "string"
+        },
+        "vehicle_compatibility": {
+          "default": "unknown",
+          "enum": [
+            "exact",
+            "same_engine",
+            "same_family",
+            "generic",
+            "unknown"
+          ],
+          "title": "Vehicle Compatibility",
+          "type": "string"
+        }
+      },
+      "required": [
+        "url",
+        "title",
+        "provider",
+        "retrieved_at"
+      ],
+      "title": "SourceCitation",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "category": {
+      "enum": [
+        "mechanical",
+        "electrical",
+        "communication",
+        "software",
+        "fuel",
+        "air",
+        "exhaust",
+        "sensor",
+        "other"
+      ],
+      "title": "Category",
+      "type": "string"
+    },
+    "role": {
+      "default": "unknown",
+      "enum": [
+        "primary",
+        "secondary",
+        "common_cause",
+        "consequence",
+        "independent",
+        "unknown"
+      ],
+      "title": "Role",
+      "type": "string"
+    },
+    "supporting": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Supporting",
+      "type": "array"
+    },
+    "contradicting": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Contradicting",
+      "type": "array"
+    },
+    "missing_data": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Missing Data",
+      "type": "array"
+    },
+    "discriminating_tests": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Discriminating Tests",
+      "type": "array"
+    },
+    "confirmation_conditions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Confirmation Conditions",
+      "type": "array"
+    },
+    "confidence": {
+      "$ref": "#/$defs/Confidence",
+      "default": "donnees_insuffisantes"
+    },
+    "sources": {
+      "items": {
+        "$ref": "#/$defs/SourceCitation"
+      },
+      "title": "Sources",
+      "type": "array"
+    },
+    "origin": {
+      "default": "deterministic_rule",
+      "enum": [
+        "deterministic_rule",
+        "ai_agent",
+        "user"
+      ],
+      "title": "Origin",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "category"
+  ],
+  "title": "Hypothesis",
+  "type": "object"
+}

@@ -1,0 +1,165 @@
+{
+  "$defs": {
+    "AIHypothesis": {
+      "properties": {
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "category": {
+          "enum": [
+            "mechanical",
+            "electrical",
+            "communication",
+            "software",
+            "fuel",
+            "air",
+            "exhaust",
+            "sensor",
+            "other"
+          ],
+          "title": "Category",
+          "type": "string"
+        },
+        "role": {
+          "default": "unknown",
+          "enum": [
+            "primary",
+            "secondary",
+            "common_cause",
+            "consequence",
+            "independent",
+            "unknown"
+          ],
+          "title": "Role",
+          "type": "string"
+        },
+        "mechanism": {
+          "title": "Mechanism",
+          "type": "string"
+        },
+        "supporting_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Supporting Refs",
+          "type": "array"
+        },
+        "contradicting_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Contradicting Refs",
+          "type": "array"
+        },
+        "missing_data": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Missing Data",
+          "type": "array"
+        },
+        "tests": {
+          "items": {
+            "$ref": "#/$defs/TestStep"
+          },
+          "title": "Tests",
+          "type": "array"
+        },
+        "source_urls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Urls",
+          "type": "array"
+        },
+        "confidence": {
+          "default": "donnees_insuffisantes",
+          "enum": [
+            "forte",
+            "moderee",
+            "faible",
+            "donnees_insuffisantes"
+          ],
+          "title": "Confidence",
+          "type": "string"
+        }
+      },
+      "required": [
+        "title",
+        "category",
+        "mechanism"
+      ],
+      "title": "AIHypothesis",
+      "type": "object"
+    },
+    "TestStep": {
+      "properties": {
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "conditions": {
+          "default": "",
+          "title": "Conditions",
+          "type": "string"
+        },
+        "method": {
+          "default": "",
+          "title": "Method",
+          "type": "string"
+        },
+        "expected_result": {
+          "default": "",
+          "title": "Expected Result",
+          "type": "string"
+        },
+        "source_urls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Urls",
+          "type": "array"
+        },
+        "safety_critical": {
+          "default": false,
+          "title": "Safety Critical",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "TestStep",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "hypotheses": {
+      "items": {
+        "$ref": "#/$defs/AIHypothesis"
+      },
+      "title": "Hypotheses",
+      "type": "array"
+    },
+    "notes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Notes",
+      "type": "array"
+    }
+  },
+  "required": [
+    "hypotheses"
+  ],
+  "title": "ExpertOutput",
+  "type": "object"
+}

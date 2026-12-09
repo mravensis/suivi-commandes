@@ -1,0 +1,61 @@
+{
+  "$defs": {
+    "Challenge": {
+      "properties": {
+        "hypothesis_title": {
+          "title": "Hypothesis Title",
+          "type": "string"
+        },
+        "verdict": {
+          "enum": [
+            "maintenue",
+            "affaiblie",
+            "rejetee"
+          ],
+          "title": "Verdict",
+          "type": "string"
+        },
+        "objections": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Objections",
+          "type": "array"
+        },
+        "evidence_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Evidence Refs",
+          "type": "array"
+        },
+        "alternative": {
+          "default": "",
+          "title": "Alternative",
+          "type": "string"
+        }
+      },
+      "required": [
+        "hypothesis_title",
+        "verdict",
+        "objections"
+      ],
+      "title": "Challenge",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "challenges": {
+      "items": {
+        "$ref": "#/$defs/Challenge"
+      },
+      "title": "Challenges",
+      "type": "array"
+    }
+  },
+  "required": [
+    "challenges"
+  ],
+  "title": "CounterOutput",
+  "type": "object"
+}

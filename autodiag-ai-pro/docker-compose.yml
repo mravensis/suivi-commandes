@@ -1,0 +1,40 @@
+# Déploiement : PostgreSQL + Redis + API + worker + Caddy (HTTPS automatique).
+services:
+  db:
+    image: pgvector/pgvector:pg16      # pgvector disponible pour une future recherche sémantique
+    environment:
+      POSTGRES_DB: autodiag
+      POSTGRES_USER: autodiag
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?définir POSTGRES_PASSWORD}
+    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+  api:
+    build: ./backend
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://autodiag:${POSTGRES_PASSWORD}@db:5432/autodiag
+      REDIS_URL: redis://redis:6379/0
+    volumes: [appdata:/data]
+    depends_on: [db, redis]
+    restart: unless-stopped
+  worker:
+    build: ./backend
+    command: ["python", "worker.py"]
+    env_file: .env
+    environment:
+      DATABASE_URL: postgresql+psycopg://autodiag:${POSTGRES_PASSWORD}@db:5432/autodiag
+      REDIS_URL: redis://redis:6379/0
+    volumes: [appdata:/data]
+    depends_on: [db, redis]
+    restart: unless-stopped
+  caddy:
+    image: caddy:2
+    ports: ["80:80", "443:443"]
+    command: caddy reverse-proxy --from ${PUBLIC_HOSTNAME:?définir PUBLIC_HOSTNAME} --to api:8000
+    volumes: [caddydata:/data]
+    depends_on: [api]
+    restart: unless-stopped
+volumes: {pgdata: {}, appdata: {}, caddydata: {}}

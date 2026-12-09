@@ -1,0 +1,94 @@
+{
+  "$defs": {
+    "Evidence": {
+      "properties": {
+        "kind": {
+          "enum": [
+            "parameter",
+            "dtc",
+            "freeze_frame",
+            "source",
+            "rule",
+            "measurement"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "ref": {
+          "title": "Ref",
+          "type": "string"
+        },
+        "statement": {
+          "title": "Statement",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "ref",
+        "statement"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    }
+  },
+  "description": "Constat déterministe sur les données (pas une conclusion de panne).",
+  "properties": {
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "severity": {
+      "enum": [
+        "info",
+        "attention",
+        "important",
+        "critique"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "family": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Family"
+    },
+    "evidence": {
+      "items": {
+        "$ref": "#/$defs/Evidence"
+      },
+      "title": "Evidence",
+      "type": "array"
+    },
+    "interpretation": {
+      "title": "Interpretation",
+      "type": "string"
+    },
+    "caveats": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Caveats",
+      "type": "array"
+    }
+  },
+  "required": [
+    "id",
+    "title",
+    "severity",
+    "interpretation"
+  ],
+  "title": "Finding",
+  "type": "object"
+}

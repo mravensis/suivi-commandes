@@ -1,0 +1,63 @@
+{
+  "$defs": {
+    "CorrelationItem": {
+      "properties": {
+        "dtc_or_finding_ref": {
+          "title": "Dtc Or Finding Ref",
+          "type": "string"
+        },
+        "classification": {
+          "enum": [
+            "primary",
+            "secondary",
+            "common_cause",
+            "consequence",
+            "independent",
+            "unknown"
+          ],
+          "title": "Classification",
+          "type": "string"
+        },
+        "rationale": {
+          "title": "Rationale",
+          "type": "string"
+        },
+        "related_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Related Refs",
+          "type": "array"
+        }
+      },
+      "required": [
+        "dtc_or_finding_ref",
+        "classification",
+        "rationale"
+      ],
+      "title": "CorrelationItem",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "items": {
+      "items": {
+        "$ref": "#/$defs/CorrelationItem"
+      },
+      "title": "Items",
+      "type": "array"
+    },
+    "freeze_vs_live": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Freeze Vs Live",
+      "type": "array"
+    }
+  },
+  "required": [
+    "items"
+  ],
+  "title": "CorrelationOutput",
+  "type": "object"
+}

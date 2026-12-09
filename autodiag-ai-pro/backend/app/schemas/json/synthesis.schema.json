@@ -1,0 +1,134 @@
+{
+  "$defs": {
+    "ExtraParameter": {
+      "properties": {
+        "parameter": {
+          "title": "Parameter",
+          "type": "string"
+        },
+        "recording_conditions": {
+          "title": "Recording Conditions",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "parameter",
+        "recording_conditions",
+        "reason"
+      ],
+      "title": "ExtraParameter",
+      "type": "object"
+    },
+    "RepairStep": {
+      "properties": {
+        "order": {
+          "title": "Order",
+          "type": "integer"
+        },
+        "action": {
+          "title": "Action",
+          "type": "string"
+        },
+        "condition": {
+          "default": "",
+          "title": "Condition",
+          "type": "string"
+        },
+        "tools": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Tools",
+          "type": "array"
+        },
+        "safety_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Safety Notes",
+          "type": "array"
+        },
+        "source_urls": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Urls",
+          "type": "array"
+        }
+      },
+      "required": [
+        "order",
+        "action"
+      ],
+      "title": "RepairStep",
+      "type": "object"
+    }
+  },
+  "properties": {
+    "technical_summary": {
+      "title": "Technical Summary",
+      "type": "string"
+    },
+    "ranked_hypotheses": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Ranked Hypotheses",
+      "type": "array"
+    },
+    "diagnostic_plan": {
+      "items": {
+        "$ref": "#/$defs/RepairStep"
+      },
+      "title": "Diagnostic Plan",
+      "type": "array"
+    },
+    "conditional_solutions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Conditional Solutions",
+      "type": "array"
+    },
+    "post_repair_checks": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Post Repair Checks",
+      "type": "array"
+    },
+    "uncertainties": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Uncertainties",
+      "type": "array"
+    },
+    "extra_parameters_mx900": {
+      "items": {
+        "$ref": "#/$defs/ExtraParameter"
+      },
+      "title": "Extra Parameters Mx900",
+      "type": "array"
+    },
+    "client_summary": {
+      "title": "Client Summary",
+      "type": "string"
+    }
+  },
+  "required": [
+    "technical_summary",
+    "ranked_hypotheses",
+    "diagnostic_plan",
+    "conditional_solutions",
+    "post_repair_checks",
+    "uncertainties",
+    "client_summary"
+  ],
+  "title": "SynthesisOutput",
+  "type": "object"
+}
